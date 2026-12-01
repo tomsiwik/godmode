@@ -1,0 +1,41 @@
+name: Documentation
+
+on:
+  pull_request:
+    paths:
+      - "apps/docs/**"
+      - "packages/ui/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/docs.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/docs/**"
+      - "packages/ui/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/docs.yml"
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @godmode-cli/ui build
+      - run: pnpm --filter docs build
+      - run: pnpm --filter docs types:check
+      - run: pnpm --filter docs lint
+      - name: Check documentation responses
+        run: |
+          pnpm --filter docs preview --host 127.0.0.1 --port 4301 > /tmp/docs-preview.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4301/ > /dev/null; then break; fi
+            sleep 1
+          done
+          pnpm --filter docs test:site http://127.0.0.1:4301 --static-preview

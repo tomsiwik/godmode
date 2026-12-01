@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import browserCollections from "collections/browser";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import { Suspense } from "react";
@@ -13,9 +14,12 @@ import {
 import { getMDXComponents } from "@/components/mdx";
 import { baseOptions } from "@/lib/layout.shared";
 import { getPageImage, SITE_URL } from "@/lib/site";
+import { documentationSchema } from "@/lib/structured-data";
 
 export const Route = createFileRoute("/$")({
   component: Page,
+  staleTime: Infinity,
+  preloadStaleTime: Infinity,
   loader: async ({ params }) => {
     const slugs = params._splat?.split("/") ?? [];
     const data = await loader({ data: slugs });
@@ -23,16 +27,23 @@ export const Route = createFileRoute("/$")({
     return data;
   },
   head: ({ loaderData }) => {
-    if (!loaderData) return {};
+    if (!loaderData)
+      return {
+        meta: [
+          { title: "Page not found | Godmode" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
     const { title, description, ogImage, ogUrl } = loaderData;
     return {
       meta: [
-        { title },
+        { title: `${title} | Godmode Docs` },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:url", content: ogUrl },
         { property: "og:type", content: "article" },
+        { property: "og:site_name", content: "Godmode" },
         { property: "og:image", content: ogImage },
         { property: "og:image:secure_url", content: ogImage },
         { property: "og:image:type", content: "image/webp" },
@@ -45,6 +56,16 @@ export const Route = createFileRoute("/$")({
         { name: "twitter:image", content: ogImage },
         { name: "twitter:image:alt", content: title },
       ],
+      links: [
+        { rel: "canonical", href: ogUrl },
+        {
+          rel: "alternate",
+          type: "text/markdown",
+          href: `${loaderData.pageUrl}.md`,
+        },
+        { rel: "describedby", href: "/llms.txt" },
+      ],
+      scripts: [documentationSchema(title, description, loaderData.trail)],
     };
   },
 });
@@ -52,6 +73,7 @@ export const Route = createFileRoute("/$")({
 const loader = createServerFn({
   method: "GET",
 })
+  .middleware([staticFunctionMiddleware])
   .validator((slugs: string[]) => slugs)
   .handler(async ({ data: slugs }) => {
     const { source } = await import("@/lib/source");
@@ -61,10 +83,18 @@ const loader = createServerFn({
     return {
       slugs: page.slugs,
       path: page.path,
+      pageUrl: page.url,
       title: page.data.title,
       description: page.data.description,
       ogImage: getPageImage(page.slugs).url,
       ogUrl: SITE_URL + page.url,
+      trail: [
+        ...page.slugs
+          .map((_, index) => source.getPage(page.slugs.slice(0, index)))
+          .filter((parent) => parent !== undefined)
+          .map((parent) => ({ title: parent.data.title, url: parent.url })),
+        { title: page.data.title, url: page.url },
+      ],
       pageTree: await source.serializePageTree(source.getPageTree()),
     };
   });

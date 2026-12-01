@@ -4,6 +4,7 @@ import { useState } from "react";
 import { InstallCommand } from "@/components/install-command";
 import { LandingHeader } from "@/components/layout/landing-header";
 import { SITE_URL } from "@/lib/site";
+import { jsonLd } from "@/lib/structured-data";
 
 const TITLE = "Godmode — the swiss army knife for coding agents";
 const DESCRIPTION =
@@ -53,6 +54,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: DESCRIPTION },
       { property: "og:url", content: SITE_URL },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Godmode" },
       { property: "og:image", content: OG_IMAGE },
       { property: "og:image:secure_url", content: OG_IMAGE },
       { property: "og:image:type", content: "image/webp" },
@@ -64,6 +66,19 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: DESCRIPTION },
       { name: "twitter:image", content: OG_IMAGE },
       { name: "twitter:image:alt", content: TITLE },
+    ],
+    links: [
+      { rel: "canonical", href: `${SITE_URL}/` },
+      { rel: "describedby", href: "/llms.txt" },
+    ],
+    scripts: [
+      jsonLd({
+        "@type": "WebSite",
+        name: "Godmode",
+        url: `${SITE_URL}/`,
+        description: DESCRIPTION,
+        inLanguage: "en",
+      }),
     ],
   }),
 });
@@ -94,6 +109,9 @@ function Home() {
     <div className="flex flex-col min-h-screen bg-fd-background text-fd-foreground">
       <LandingHeader />
       <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-24 text-center">
+        <h1 className="sr-only">
+          Godmode — the swiss army knife for coding agents
+        </h1>
         <div
           className="pointer-events-none fixed inset-0"
           role="img"
