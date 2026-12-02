@@ -1,0 +1,476 @@
+{
+  "commands": {
+    "": {
+      "stdout": "A control surface of agentic I/O.\n\nUsage: godmode <extension> [args]...\n   or: godmode <extension> <interface> [args]...\n\nBuilt-in extensions:\n  ext            Install and manage godmode extensions\n  agent          Coding-agent workflows\n  permissions    Inspect godmode permission policy\n\nOptions:\n  -v, --version  output version information and exit\n\nRun \"godmode ext list\" to see installed extensions.\nRun \"godmode <extension> --help\" for extension-specific usage.\n\nReport bugs to <https://github.com/tomsiwik/godmode/issues>.\nGodmode home page: <https://godmode.so>.\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "--help": {
+      "stdout": "A control surface of agentic I/O.\n\nUsage: godmode <extension> [args]...\n   or: godmode <extension> <interface> [args]...\n\nBuilt-in extensions:\n  ext            Install and manage godmode extensions\n  agent          Coding-agent workflows\n  permissions    Inspect godmode permission policy\n\nOptions:\n  -v, --version  output version information and exit\n\nRun \"godmode ext list\" to see installed extensions.\nRun \"godmode <extension> --help\" for extension-specific usage.\n\nReport bugs to <https://github.com/tomsiwik/godmode/issues>.\nGodmode home page: <https://godmode.so>.\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "-h": {
+      "stdout": "A control surface of agentic I/O.\n\nUsage: godmode <extension> [args]...\n   or: godmode <extension> <interface> [args]...\n\nBuilt-in extensions:\n  ext            Install and manage godmode extensions\n  agent          Coding-agent workflows\n  permissions    Inspect godmode permission policy\n\nOptions:\n  -v, --version  output version information and exit\n\nRun \"godmode ext list\" to see installed extensions.\nRun \"godmode <extension> --help\" for extension-specific usage.\n\nReport bugs to <https://github.com/tomsiwik/godmode/issues>.\nGodmode home page: <https://godmode.so>.\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "-v": {
+      "stdout": "godmode 0.0.4\n\nMIT License\nCopyright (c) 2026 Tomas Sivicki\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "--version": {
+      "stdout": "godmode 0.0.4\n\nMIT License\nCopyright (c) 2026 Tomas Sivicki\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "ext": {
+      "stdout": "Install, inspect, and manage godmode extensions.\n\nUsage: godmode ext <command> [args]\n\nCommands:\n  install <name|folder>  Install an extension\n  uninstall <name>       Uninstall an extension\n  update <name>          Re-fetch spec, rebuild routes\n  list                   Show installed extensions\n  create                 Interactive manifest wizard\n\nOptions:\n  -g, --global           Apply to ~/.godmode (default: <cwd>/.godmode)\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "ext --help": {
+      "stdout": "Install, inspect, and manage godmode extensions.\n\nUsage: godmode ext <command> [args]\n\nCommands:\n  install <name|folder>  Install an extension\n  uninstall <name>       Uninstall an extension\n  update <name>          Re-fetch spec, rebuild routes\n  list                   Show installed extensions\n  create                 Interactive manifest wizard\n\nOptions:\n  -g, --global           Apply to ~/.godmode (default: <cwd>/.godmode)\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "ext -h": {
+      "stdout": "Install, inspect, and manage godmode extensions.\n\nUsage: godmode ext <command> [args]\n\nCommands:\n  install <name|folder>  Install an extension\n  uninstall <name>       Uninstall an extension\n  update <name>          Re-fetch spec, rebuild routes\n  list                   Show installed extensions\n  create                 Interactive manifest wizard\n\nOptions:\n  -g, --global           Apply to ~/.godmode (default: <cwd>/.godmode)\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "ext list": {
+      "stdout": "No extensions installed. Run: godmode ext install <name>\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "agent": {
+      "stdout": "Usage: godmode agent start [--harness <name>] [--model <id>] <prompt>\n   or: godmode agent send  [--harness <name>] [--model <id>] <prompt>\n   or: godmode agent attach run <id>\n   or: godmode agent attach session <session-id>\n   or: godmode agent output [id] [--json|--assistant-text|--events|--raw]\n   or: godmode agent status [id]\n   or: godmode agent list\n\nOptions:\n      --harness <name>    coding agent harness (claude, codex, gemini, etc.)\n      --model <id>        model identifier passed to the harness\n      --effort <level>    effort level passed to the harness\n      --json              output machine-readable events\n      --follow            stream output until the run completes\n\nShortcuts:\n  godmode agent <prompt>  send prompt to active run, or start a new run\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [
+        ".godmode",
+        ".godmode/coding-agents",
+        ".godmode/coding-agents/runs"
+      ],
+      "files": {}
+    },
+    "agent --help": {
+      "stdout": "Usage: godmode agent start [--harness <name>] [--model <id>] <prompt>\n   or: godmode agent send  [--harness <name>] [--model <id>] <prompt>\n   or: godmode agent attach run <id>\n   or: godmode agent attach session <session-id>\n   or: godmode agent output [id] [--json|--assistant-text|--events|--raw]\n   or: godmode agent status [id]\n   or: godmode agent list\n\nOptions:\n      --harness <name>    coding agent harness (claude, codex, gemini, etc.)\n      --model <id>        model identifier passed to the harness\n      --effort <level>    effort level passed to the harness\n      --json              output machine-readable events\n      --follow            stream output until the run completes\n\nShortcuts:\n  godmode agent <prompt>  send prompt to active run, or start a new run\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [
+        ".godmode",
+        ".godmode/coding-agents",
+        ".godmode/coding-agents/runs"
+      ],
+      "files": {}
+    },
+    "agent list": {
+      "stdout": "[]\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [
+        ".godmode",
+        ".godmode/coding-agents",
+        ".godmode/coding-agents/runs"
+      ],
+      "files": {}
+    },
+    "permissions": {
+      "stdout": "Inspect godmode permission policy.\n\nUsage:\n  godmode permissions list\n  godmode permissions explain <extension> <interface> <target> [method]\n\nExit codes:\n  0   success / allowed\n  2   usage or parse error\n  3   extension or route not found\n  4   permission denied\n  10  upstream HTTP 4xx\n  11  upstream HTTP 5xx\n  12  upstream failure\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "permissions --help": {
+      "stdout": "Inspect godmode permission policy.\n\nUsage:\n  godmode permissions list\n  godmode permissions explain <extension> <interface> <target> [method]\n\nExit codes:\n  0   success / allowed\n  2   usage or parse error\n  3   extension or route not found\n  4   permission denied\n  10  upstream HTTP 4xx\n  11  upstream HTTP 5xx\n  12  upstream failure\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    },
+    "permissions list": {
+      "stdout": "No permissions configured.\n",
+      "stderr": "",
+      "code": 0,
+      "dirs": [],
+      "files": {}
+    }
+  },
+  "unknown": {
+    "stdout": "",
+    "stderr": "'{name}' is not an installed extension.\nTry 'godmode ext list' to see installed extensions.\nTry 'godmode --help' for more information.\n",
+    "code": 3,
+    "dirs": [],
+    "files": {}
+  },
+  "extensions": {
+    "claude-code-channels": {
+      "install": {
+        "stdout": "",
+        "stderr": "Installing claude-code-channels [project]...\nInstalled \"claude-code-channels\" (MCP server extension)\n",
+        "code": 0,
+        "dirs": [
+          ".godmode",
+          ".godmode/extensions",
+          ".godmode/node_modules",
+          ".godmode/node_modules/.bin",
+          ".godmode/node_modules/@godmode-cli",
+          ".godmode/node_modules/@godmode-cli/claude-code-channels",
+          ".godmode/node_modules/@hono",
+          ".godmode/node_modules/@hono/node-server",
+          ".godmode/node_modules/@modelcontextprotocol",
+          ".godmode/node_modules/@modelcontextprotocol/sdk",
+          ".godmode/node_modules/accepts",
+          ".godmode/node_modules/ajv",
+          ".godmode/node_modules/ajv-formats",
+          ".godmode/node_modules/body-parser",
+          ".godmode/node_modules/bytes",
+          ".godmode/node_modules/call-bind-apply-helpers",
+          ".godmode/node_modules/call-bound",
+          ".godmode/node_modules/content-disposition",
+          ".godmode/node_modules/content-type",
+          ".godmode/node_modules/cookie",
+          ".godmode/node_modules/cookie-signature",
+          ".godmode/node_modules/cors",
+          ".godmode/node_modules/croner",
+          ".godmode/node_modules/cross-spawn",
+          ".godmode/node_modules/debug",
+          ".godmode/node_modules/depd",
+          ".godmode/node_modules/dunder-proto",
+          ".godmode/node_modules/ee-first",
+          ".godmode/node_modules/encodeurl",
+          ".godmode/node_modules/es-define-property",
+          ".godmode/node_modules/es-errors",
+          ".godmode/node_modules/es-object-atoms",
+          ".godmode/node_modules/escape-html",
+          ".godmode/node_modules/etag",
+          ".godmode/node_modules/eventsource",
+          ".godmode/node_modules/eventsource-parser",
+          ".godmode/node_modules/express",
+          ".godmode/node_modules/express-rate-limit",
+          ".godmode/node_modules/fast-deep-equal",
+          ".godmode/node_modules/fast-uri",
+          ".godmode/node_modules/finalhandler",
+          ".godmode/node_modules/forwarded",
+          ".godmode/node_modules/fresh",
+          ".godmode/node_modules/function-bind",
+          ".godmode/node_modules/get-intrinsic",
+          ".godmode/node_modules/get-proto",
+          ".godmode/node_modules/gopd",
+          ".godmode/node_modules/has-symbols",
+          ".godmode/node_modules/hasown",
+          ".godmode/node_modules/hono",
+          ".godmode/node_modules/http-errors",
+          ".godmode/node_modules/iconv-lite",
+          ".godmode/node_modules/inherits",
+          ".godmode/node_modules/ip-address",
+          ".godmode/node_modules/ipaddr.js",
+          ".godmode/node_modules/is-promise",
+          ".godmode/node_modules/isexe",
+          ".godmode/node_modules/jose",
+          ".godmode/node_modules/json-schema-traverse",
+          ".godmode/node_modules/json-schema-typed",
+          ".godmode/node_modules/math-intrinsics",
+          ".godmode/node_modules/media-typer",
+          ".godmode/node_modules/merge-descriptors",
+          ".godmode/node_modules/mime-db",
+          ".godmode/node_modules/mime-types",
+          ".godmode/node_modules/ms",
+          ".godmode/node_modules/negotiator",
+          ".godmode/node_modules/object-assign",
+          ".godmode/node_modules/object-inspect",
+          ".godmode/node_modules/on-finished",
+          ".godmode/node_modules/once",
+          ".godmode/node_modules/parseurl",
+          ".godmode/node_modules/path-key",
+          ".godmode/node_modules/path-to-regexp",
+          ".godmode/node_modules/pkce-challenge",
+          ".godmode/node_modules/proxy-addr",
+          ".godmode/node_modules/qs",
+          ".godmode/node_modules/range-parser",
+          ".godmode/node_modules/raw-body",
+          ".godmode/node_modules/require-from-string",
+          ".godmode/node_modules/router",
+          ".godmode/node_modules/safer-buffer",
+          ".godmode/node_modules/send",
+          ".godmode/node_modules/serve-static",
+          ".godmode/node_modules/setprototypeof",
+          ".godmode/node_modules/shebang-command",
+          ".godmode/node_modules/shebang-regex",
+          ".godmode/node_modules/side-channel",
+          ".godmode/node_modules/side-channel-list",
+          ".godmode/node_modules/side-channel-map",
+          ".godmode/node_modules/side-channel-weakmap",
+          ".godmode/node_modules/statuses",
+          ".godmode/node_modules/toidentifier",
+          ".godmode/node_modules/type-is",
+          ".godmode/node_modules/unpipe",
+          ".godmode/node_modules/vary",
+          ".godmode/node_modules/which",
+          ".godmode/node_modules/wrappy",
+          ".godmode/node_modules/zod",
+          ".godmode/node_modules/zod-to-json-schema"
+        ],
+        "files": {
+          ".godmode/.gitignore": "# godmode — runtime artifacts, do not commit\nnode_modules/\ncoding-agents/\npackage-lock.json\n",
+          ".godmode/package.json": "{\n  \"dependencies\": {\n    \"@godmode-cli/claude-code-channels\": \"^0.0.1\"\n  }\n}\n"
+        }
+      },
+      "list": {
+        "stdout": "No extensions installed. Run: godmode ext install <name>\n",
+        "stderr": "",
+        "code": 0
+      },
+      "interfaces": [],
+      "help": {
+        "": {
+          "stdout": "",
+          "stderr": "'claude-code-channels' is not an installed extension.\nTry 'godmode ext list' to see installed extensions.\nTry 'godmode --help' for more information.\n",
+          "code": 3
+        }
+      },
+      "uninstall": {
+        "stdout": "",
+        "stderr": "Extension \"claude-code-channels\" not found\n",
+        "code": 1
+      }
+    },
+    "context7": {
+      "install": {
+        "stdout": "",
+        "stderr": "Connecting to https://mcp.context7.com/mcp...\nDiscovering tools...\nDiscovered 2 tools\nRegistered \"context7\" [project] - interfaces: mcp=2\n",
+        "code": 0,
+        "dirs": [".godmode", ".godmode/extensions"],
+        "files": {
+          ".godmode/.gitignore": "# godmode — runtime artifacts, do not commit\nnode_modules/\ncoding-agents/\npackage-lock.json\n",
+          ".godmode/extensions/context7.json": "{\n  \"name\": \"context7\",\n  \"slug\": \"context7\",\n  \"description\": \"Up-to-date code documentation for LLMs\",\n  \"source\": \"local\",\n  \"auth\": {\n    \"env\": \"CONTEXT7_API_KEY\"\n  },\n  \"interfaces\": {\n    \"mcp\": {\n      \"type\": \"mcp\",\n      \"specVersion\": \"2025-03-26\",\n      \"versions\": [],\n      \"resourceDescriptions\": {\n        \"resolve-library-id\": \"Resolves a package/product name to a Context7-compatible library ID and returns matching libraries.\\n\\nYou MUST call this function before 'Query Documentation' tool to obtain a valid Context7-compatible library ID UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\\n\\nEach result includes:\\n- Library ID: Context7-compatible identifier (format: /org/project)\\n- Name: Library or package name\\n- Description: Short summary\\n- Code Snippets: Number of available code examples\\n- Source Reputation: Authority indicator (High, Medium, Low, or Unknown)\\n- Benchmark Score: Quality indicator (100 is the highest score)\\n- Versions: List of versions if available. Use one of those versions if the user provides a version in their query. The format of the version is /org/project/version.\\n\\nFor best results, select libraries based on name match, source reputation, snippet coverage, benchmark score, and relevance to your use case.\\n\\nSelection Process:\\n1. Analyze the query to understand what library/package the user is looking for\\n2. Return the most relevant match based on:\\n- Name similarity to the query (exact matches prioritized)\\n- Description relevance to the query's intent\\n- Documentation coverage (prioritize libraries with higher Code Snippet counts)\\n- Source reputation (consider libraries with High or Medium reputation more authoritative)\\n- Benchmark Score: Quality indicator (100 is the highest score)\\n\\nResponse Format:\\n- Return the selected library ID in a clearly marked section\\n- Provide a brief explanation for why this library was chosen\\n- If multiple good matches exist, acknowledge this but proceed with the most relevant one\\n- If no good matches exist, clearly state this and suggest query refinements\\n\\nFor ambiguous queries, request clarification before proceeding with a best-guess match.\\n\\nIMPORTANT: Do not call this tool more than 3 times per question. If you cannot find what you need after 3 calls, use the best result you have.\",\n        \"query-docs\": \"Retrieves and queries up-to-date documentation and code examples from Context7 for any programming library or framework.\\n\\nYou must call 'Resolve Context7 Library ID' tool first to obtain the exact Context7-compatible library ID required to use this tool, UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\\n\\nDo not call this tool more than 3 times per question.\\n\\nIf you know the programming language the user is working in, pass it as `language` so the results match their setup.\"\n      },\n      \"routes\": [\n        {\n          \"path\": \"query-docs\",\n          \"method\": \"post\",\n          \"summary\": \"Retrieves and queries up-to-date documentation and code examples from Context7 for any programming library or framework.\\n\\nYou must call 'Resolve Context7 Library ID' tool first to obtain the exact Context7-compatible library ID required to use this tool, UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\\n\\nDo not call this tool more than 3 times per question.\\n\\nIf you know the programming language the user is working in, pass it as `language` so the results match their setup.\",\n          \"version\": \"\",\n          \"segments\": [\n            {\n              \"value\": \"query-docs\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"resolve-library-id\",\n          \"method\": \"post\",\n          \"summary\": \"Resolves a package/product name to a Context7-compatible library ID and returns matching libraries.\\n\\nYou MUST call this function before 'Query Documentation' tool to obtain a valid Context7-compatible library ID UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\\n\\nEach result includes:\\n- Library ID: Context7-compatible identifier (format: /org/project)\\n- Name: Library or package name\\n- Description: Short summary\\n- Code Snippets: Number of available code examples\\n- Source Reputation: Authority indicator (High, Medium, Low, or Unknown)\\n- Benchmark Score: Quality indicator (100 is the highest score)\\n- Versions: List of versions if available. Use one of those versions if the user provides a version in their query. The format of the version is /org/project/version.\\n\\nFor best results, select libraries based on name match, source reputation, snippet coverage, benchmark score, and relevance to your use case.\\n\\nSelection Process:\\n1. Analyze the query to understand what library/package the user is looking for\\n2. Return the most relevant match based on:\\n- Name similarity to the query (exact matches prioritized)\\n- Description relevance to the query's intent\\n- Documentation coverage (prioritize libraries with higher Code Snippet counts)\\n- Source reputation (consider libraries with High or Medium reputation more authoritative)\\n- Benchmark Score: Quality indicator (100 is the highest score)\\n\\nResponse Format:\\n- Return the selected library ID in a clearly marked section\\n- Provide a brief explanation for why this library was chosen\\n- If multiple good matches exist, acknowledge this but proceed with the most relevant one\\n- If no good matches exist, clearly state this and suggest query refinements\\n\\nFor ambiguous queries, request clarification before proceeding with a best-guess match.\\n\\nIMPORTANT: Do not call this tool more than 3 times per question. If you cannot find what you need after 3 calls, use the best result you have.\",\n          \"version\": \"\",\n          \"segments\": [\n            {\n              \"value\": \"resolve-library-id\",\n              \"isParam\": false\n            }\n          ]\n        }\n      ],\n      \"url\": \"https://mcp.context7.com/mcp\",\n      \"_mcpTools\": [\n        {\n          \"name\": \"resolve-library-id\",\n          \"title\": \"Resolve Context7 Library ID\",\n          \"description\": \"Resolves a package/product name to a Context7-compatible library ID and returns matching libraries.\\n\\nYou MUST call this function before 'Query Documentation' tool to obtain a valid Context7-compatible library ID UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\\n\\nEach result includes:\\n- Library ID: Context7-compatible identifier (format: /org/project)\\n- Name: Library or package name\\n- Description: Short summary\\n- Code Snippets: Number of available code examples\\n- Source Reputation: Authority indicator (High, Medium, Low, or Unknown)\\n- Benchmark Score: Quality indicator (100 is the highest score)\\n- Versions: List of versions if available. Use one of those versions if the user provides a version in their query. The format of the version is /org/project/version.\\n\\nFor best results, select libraries based on name match, source reputation, snippet coverage, benchmark score, and relevance to your use case.\\n\\nSelection Process:\\n1. Analyze the query to understand what library/package the user is looking for\\n2. Return the most relevant match based on:\\n- Name similarity to the query (exact matches prioritized)\\n- Description relevance to the query's intent\\n- Documentation coverage (prioritize libraries with higher Code Snippet counts)\\n- Source reputation (consider libraries with High or Medium reputation more authoritative)\\n- Benchmark Score: Quality indicator (100 is the highest score)\\n\\nResponse Format:\\n- Return the selected library ID in a clearly marked section\\n- Provide a brief explanation for why this library was chosen\\n- If multiple good matches exist, acknowledge this but proceed with the most relevant one\\n- If no good matches exist, clearly state this and suggest query refinements\\n\\nFor ambiguous queries, request clarification before proceeding with a best-guess match.\\n\\nIMPORTANT: Do not call this tool more than 3 times per question. If you cannot find what you need after 3 calls, use the best result you have.\",\n          \"inputSchema\": {\n            \"type\": \"object\",\n            \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n            \"properties\": {\n              \"query\": {\n                \"type\": \"string\",\n                \"description\": \"What to look up in the library's documentation. This is used to rank library results by relevance to what the user is trying to accomplish. The query is sent to the Context7 API for processing. Do not include any sensitive or confidential information such as API keys, passwords, credentials, personal data, or proprietary code in your query.\"\n              },\n              \"libraryName\": {\n                \"type\": \"string\",\n                \"description\": \"Library name to search for and retrieve a Context7-compatible library ID. Use the official library name with proper punctuation — e.g., 'Next.js' instead of 'nextjs', 'Customer.io' instead of 'customerio', 'Three.js' instead of 'threejs'.\"\n              }\n            },\n            \"required\": [\n              \"query\",\n              \"libraryName\"\n            ]\n          },\n          \"annotations\": {\n            \"readOnlyHint\": true,\n            \"destructiveHint\": false,\n            \"openWorldHint\": true,\n            \"idempotentHint\": true\n          }\n        },\n        {\n          \"name\": \"query-docs\",\n          \"title\": \"Query Documentation\",\n          \"description\": \"Retrieves and queries up-to-date documentation and code examples from Context7 for any programming library or framework.\\n\\nYou must call 'Resolve Context7 Library ID' tool first to obtain the exact Context7-compatible library ID required to use this tool, UNLESS the user explicitly provides a library ID in the format '/org/project' or '/org/project/version' in their query.\\n\\nDo not call this tool more than 3 times per question.\\n\\nIf you know the programming language the user is working in, pass it as `language` so the results match their setup.\",\n          \"inputSchema\": {\n            \"type\": \"object\",\n            \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n            \"properties\": {\n              \"libraryId\": {\n                \"type\": \"string\",\n                \"description\": \"Exact Context7-compatible library ID (e.g., '/mongodb/docs', '/vercel/next.js', '/supabase/supabase', '/vercel/next.js/v16.2.9') retrieved from 'resolve-library-id' or directly from user query in the format '/org/project' or '/org/project/version'.\"\n              },\n              \"query\": {\n                \"type\": \"string\",\n                \"description\": \"What to look up in the library's documentation, scoped to a single concept. Be specific and include relevant details, but keep each query to one topic — if the user's question spans multiple distinct concepts, make a separate call per concept instead of combining them, unless the question is about how the concepts interact. Good: 'How to set up authentication with JWT in Express.js' or 'React useEffect cleanup function examples'. Bad (too vague): 'auth' or 'hooks'. Bad (too broad): 'routing and auth and caching in Next.js'. The query is sent to the Context7 API for processing. Do not include any sensitive or confidential information such as API keys, passwords, credentials, personal data, or proprietary code in your query.\"\n              },\n              \"language\": {\n                \"description\": \"Programming language the user is writing code in, such as 'Python', 'TypeScript', 'Go', or 'C#'. Ranks code examples in that language first. Leave it out when the language is unknown or does not apply.\",\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\n              \"libraryId\",\n              \"query\"\n            ]\n          },\n          \"annotations\": {\n            \"readOnlyHint\": true,\n            \"destructiveHint\": false,\n            \"openWorldHint\": true,\n            \"idempotentHint\": true\n          }\n        }\n      ]\n    }\n  }\n}"
+        }
+      },
+      "list": {
+        "stdout": "  context7\t[project]\tlocal\t[mcp]\t2 routes  Up-to-date code documentation for LLMs\n  context7\t[global, shadowed]\tlocal\t[mcp]\t2 routes  Up-to-date code documentation for LLMs\n",
+        "stderr": "",
+        "code": 0
+      },
+      "interfaces": ["mcp"],
+      "help": {
+        "": {
+          "stdout": "Context7\n\nUsage: godmode context7 mcp <tool> [args]\n\nInterfaces:\n  mcp            https://mcp.context7.com/mcp\n\nOptions:\n  -v, --version  show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        },
+        "mcp": {
+          "stdout": "Context7 MCP\n\n--> CONTEXT7_API_KEY: missing bearer token\n\nUsage: godmode context7 mcp <tool> [args]\n\nResources:\n  query-docs                POST Retrieves and queries up-to-date documentation\n                            and code examples from Context7 for any programming\n                            library or framework. You must call 'Resolve\n                            Context7 Library ID' tool first to obtain the exact\n                            Context7-compatible library ID required to use this\n                            tool, UNLESS the user explicitly provides a library\n                            ID in the format '/org/project' or\n                            '/org/project/version' in their query. Do not call\n                            this tool more than 3 times per question. If you\n                            know the programming language the user is working\n                            in, pass it as `language` so the results match their\n                            setup.\n  resolve-library-id        POST Resolves a package/product name to a\n                            Context7-compatible library ID and returns matching\n                            libraries. You MUST call this function before 'Query\n                            Documentation' tool to obtain a valid\n                            Context7-compatible library ID UNLESS the user\n                            explicitly provides a library ID in the format\n                            '/org/project' or '/org/project/version' in their\n                            query. Each result includes: - Library ID:\n                            Context7-compatible identifier (format:\n                            /org/project) - Name: Library or package name -\n                            Description: Short summary - Code Snippets: Number\n                            of available code examples - Source Reputation:\n                            Authority indicator (High, Medium, Low, or Unknown)\n                            - Benchmark Score: Quality indicator (100 is the\n                            highest score) - Versions: List of versions if\n                            available. Use one of those versions if the user\n                            provides a version in their query. The format of the\n                            version is /org/project/version. For best results,\n                            select libraries based on name match, source\n                            reputation, snippet coverage, benchmark score, and\n                            relevance to your use case. Selection Process: 1.\n                            Analyze the query to understand what library/package\n                            the user is looking for 2. Return the most relevant\n                            match based on: - Name similarity to the query\n                            (exact matches prioritized) - Description relevance\n                            to the query's intent - Documentation coverage\n                            (prioritize libraries with higher Code Snippet\n                            counts) - Source reputation (consider libraries with\n                            High or Medium reputation more authoritative) -\n                            Benchmark Score: Quality indicator (100 is the\n                            highest score) Response Format: - Return the\n                            selected library ID in a clearly marked section -\n                            Provide a brief explanation for why this library was\n                            chosen - If multiple good matches exist, acknowledge\n                            this but proceed with the most relevant one - If no\n                            good matches exist, clearly state this and suggest\n                            query refinements For ambiguous queries, request\n                            clarification before proceeding with a best-guess\n                            match. IMPORTANT: Do not call this tool more than 3\n                            times per question. If you cannot find what you need\n                            after 3 calls, use the best result you have.\n\nOptions:\n  -H, --header <key:value>  add a request header\n  -A, --all                 list all resources\n  -F, --filter <text>       fuzzy-filter resources by name\n  -X, --method <verb>       filter resources by HTTP method\n  -h, --help                show help for this subcommand\n  -v, --version             show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        }
+      },
+      "uninstall": {
+        "stdout": "",
+        "stderr": "Removed \"context7\" [project]\n",
+        "code": 0
+      }
+    },
+    "github": {
+      "install": {
+        "stdout": "",
+        "stderr": "Introspecting https://api.github.com/graphql...\nIntrospection failed: 403 \n",
+        "code": 1,
+        "dirs": [".godmode", ".godmode/extensions"],
+        "files": {
+          ".godmode/.gitignore": "# godmode — runtime artifacts, do not commit\nnode_modules/\ncoding-agents/\npackage-lock.json\n"
+        }
+      },
+      "list": {
+        "stdout": "No extensions installed. Run: godmode ext install <name>\n",
+        "stderr": "",
+        "code": 0
+      },
+      "interfaces": [],
+      "help": {
+        "": {
+          "stdout": "",
+          "stderr": "'github' is not an installed extension.\nTry 'godmode ext list' to see installed extensions.\nTry 'godmode --help' for more information.\n",
+          "code": 3
+        }
+      },
+      "uninstall": {
+        "stdout": "",
+        "stderr": "Extension \"github\" not found\n",
+        "code": 1
+      }
+    },
+    "openai": {
+      "install": {
+        "stdout": "",
+        "stderr": "Fetching https://raw.githubusercontent.com/openai/openai-openapi/refs/heads/manual_spec/openapi.yaml...\nParsed 148 routes (versions: none)\nRegistered \"openai\" [project] - interfaces: api=148\n",
+        "code": 0,
+        "dirs": [".godmode", ".godmode/extensions"],
+        "files": {
+          ".godmode/.gitignore": "# godmode — runtime artifacts, do not commit\nnode_modules/\ncoding-agents/\npackage-lock.json\n",
+          ".godmode/extensions/openai.json": "{\n  \"name\": \"openai\",\n  \"slug\": \"openai\",\n  \"description\": \"AI models and assistants API\",\n  \"source\": \"local\",\n  \"auth\": {\n    \"env\": \"OPENAI_API_KEY\"\n  },\n  \"interfaces\": {\n    \"api\": {\n      \"routes\": \"(148 compiled routes)\"\n    }\n  }\n}\n"
+        }
+      },
+      "list": {
+        "stdout": "  openai\t[project]\tlocal\t[api]\t148 routes  AI models and assistants API\n  openai\t[global, shadowed]\tlocal\t[api]\t148 routes  AI models and assistants API\n",
+        "stderr": "",
+        "code": 0
+      },
+      "interfaces": ["api"],
+      "help": {
+        "": {
+          "stdout": "Openai\n\nUsage: godmode openai api <method> <resource> [id] [flags]\n\nInterfaces:\n  api            https://api.openai.com\n\nOptions:\n  -v, --version  show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        },
+        "api": {
+          "stdout": "Openai API\n\n--> OPENAI_API_KEY: missing bearer token\n\nUsage: godmode openai api <method> <resource> [id] [flags]\n\nMethods:\n  GET                       retrieve a resource\n  POST                      create a resource or send a command\n  DELETE                    remove a resource\n\nResources:\n  assistants                GET POST DELETE\n  audio                     (3 sub)\n  batches                   GET POST  (1 sub)\n  chat                      (1 sub)\n  completions               POST\n  ...                       13 more resources. Use options to display more\n\nOptions:\n  -H, --header <key:value>  add a request header\n  -A, --all                 list all resources\n  -F, --filter <text>       fuzzy-filter resources by name\n  -X, --method <verb>       filter resources by HTTP method\n  -h, --help                show help for this subcommand\n  -v, --version             show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        }
+      },
+      "uninstall": {
+        "stdout": "",
+        "stderr": "Removed \"openai\" [project]\n",
+        "code": 0
+      }
+    },
+    "petstore": {
+      "install": {
+        "stdout": "",
+        "stderr": "Fetching https://petstore3.swagger.io/api/v3/openapi.json...\nParsed 19 routes (versions: none)\nRegistered \"petstore\" [project] - interfaces: api=19\n",
+        "code": 0,
+        "dirs": [".godmode", ".godmode/extensions"],
+        "files": {
+          ".godmode/.gitignore": "# godmode — runtime artifacts, do not commit\nnode_modules/\ncoding-agents/\npackage-lock.json\n",
+          ".godmode/extensions/petstore.json": "{\n  \"name\": \"petstore\",\n  \"slug\": \"petstore\",\n  \"description\": \"Sample Pet Store API\",\n  \"source\": \"local\",\n  \"interfaces\": {\n    \"api\": {\n      \"type\": \"api\",\n      \"specVersion\": \"1.0.27\",\n      \"versions\": [\n        {\n          \"prefix\": \"\",\n          \"name\": \"\"\n        }\n      ],\n      \"resourceDescriptions\": {\n        \"pet\": \"Everything about your Pets.\",\n        \"store\": \"Access to Petstore orders.\",\n        \"user\": \"Operations about user.\"\n      },\n      \"routes\": [\n        {\n          \"path\": \"/pet\",\n          \"method\": \"post\",\n          \"summary\": \"Add a new pet to the store.\",\n          \"version\": \"\",\n          \"tag\": \"pet\",\n          \"segments\": [\n            {\n              \"value\": \"pet\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/pet\",\n          \"method\": \"put\",\n          \"summary\": \"Update an existing pet.\",\n          \"version\": \"\",\n          \"tag\": \"pet\",\n          \"segments\": [\n            {\n              \"value\": \"pet\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/pet/{petId}\",\n          \"method\": \"delete\",\n          \"summary\": \"Deletes a pet.\",\n          \"version\": \"\",\n          \"tag\": \"pet\",\n          \"segments\": [\n            {\n              \"value\": \"pet\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"petId\",\n              \"isParam\": true\n            }\n          ]\n        },\n        {\n          \"path\": \"/pet/{petId}\",\n          \"method\": \"get\",\n          \"summary\": \"Find pet by ID.\",\n          \"version\": \"\",\n          \"tag\": \"pet\",\n          \"segments\": [\n            {\n              \"value\": \"pet\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"petId\",\n              \"isParam\": true\n            }\n          ]\n        },\n        {\n          \"path\": \"/pet/{petId}\",\n          \"method\": \"post\",\n          \"summary\": \"Updates a pet in the store with form data.\",\n          \"version\": \"\",\n          \"tag\": \"pet\",\n          \"segments\": [\n            {\n              \"value\": \"pet\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"petId\",\n              \"isParam\": true\n            }\n          ]\n        },\n        {\n          \"path\": \"/pet/{petId}/uploadImage\",\n          \"method\": \"post\",\n          \"summary\": \"Uploads an image.\",\n          \"version\": \"\",\n          \"tag\": \"pet\",\n          \"segments\": [\n            {\n              \"value\": \"pet\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"petId\",\n              \"isParam\": true\n            },\n            {\n              \"value\": \"uploadImage\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/pet/findByStatus\",\n          \"method\": \"get\",\n          \"summary\": \"Finds Pets by status.\",\n          \"version\": \"\",\n          \"tag\": \"pet\",\n          \"segments\": [\n            {\n              \"value\": \"pet\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"findByStatus\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/pet/findByTags\",\n          \"method\": \"get\",\n          \"summary\": \"Finds Pets by tags.\",\n          \"version\": \"\",\n          \"tag\": \"pet\",\n          \"segments\": [\n            {\n              \"value\": \"pet\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"findByTags\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/store/inventory\",\n          \"method\": \"get\",\n          \"summary\": \"Returns pet inventories by status.\",\n          \"version\": \"\",\n          \"tag\": \"store\",\n          \"segments\": [\n            {\n              \"value\": \"store\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"inventory\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/store/order\",\n          \"method\": \"post\",\n          \"summary\": \"Place an order for a pet.\",\n          \"version\": \"\",\n          \"tag\": \"store\",\n          \"segments\": [\n            {\n              \"value\": \"store\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"order\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/store/order/{orderId}\",\n          \"method\": \"delete\",\n          \"summary\": \"Delete purchase order by identifier.\",\n          \"version\": \"\",\n          \"tag\": \"store\",\n          \"segments\": [\n            {\n              \"value\": \"store\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"order\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"orderId\",\n              \"isParam\": true\n            }\n          ]\n        },\n        {\n          \"path\": \"/store/order/{orderId}\",\n          \"method\": \"get\",\n          \"summary\": \"Find purchase order by ID.\",\n          \"version\": \"\",\n          \"tag\": \"store\",\n          \"segments\": [\n            {\n              \"value\": \"store\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"order\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"orderId\",\n              \"isParam\": true\n            }\n          ]\n        },\n        {\n          \"path\": \"/user\",\n          \"method\": \"post\",\n          \"summary\": \"Create user.\",\n          \"version\": \"\",\n          \"tag\": \"user\",\n          \"segments\": [\n            {\n              \"value\": \"user\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/user/{username}\",\n          \"method\": \"delete\",\n          \"summary\": \"Delete user resource.\",\n          \"version\": \"\",\n          \"tag\": \"user\",\n          \"segments\": [\n            {\n              \"value\": \"user\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"username\",\n              \"isParam\": true\n            }\n          ]\n        },\n        {\n          \"path\": \"/user/{username}\",\n          \"method\": \"get\",\n          \"summary\": \"Get user by user name.\",\n          \"version\": \"\",\n          \"tag\": \"user\",\n          \"segments\": [\n            {\n              \"value\": \"user\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"username\",\n              \"isParam\": true\n            }\n          ]\n        },\n        {\n          \"path\": \"/user/{username}\",\n          \"method\": \"put\",\n          \"summary\": \"Update user resource.\",\n          \"version\": \"\",\n          \"tag\": \"user\",\n          \"segments\": [\n            {\n              \"value\": \"user\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"username\",\n              \"isParam\": true\n            }\n          ]\n        },\n        {\n          \"path\": \"/user/createWithList\",\n          \"method\": \"post\",\n          \"summary\": \"Creates list of users with given input array.\",\n          \"version\": \"\",\n          \"tag\": \"user\",\n          \"segments\": [\n            {\n              \"value\": \"user\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"createWithList\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/user/login\",\n          \"method\": \"get\",\n          \"summary\": \"Logs user into the system.\",\n          \"version\": \"\",\n          \"tag\": \"user\",\n          \"segments\": [\n            {\n              \"value\": \"user\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"login\",\n              \"isParam\": false\n            }\n          ]\n        },\n        {\n          \"path\": \"/user/logout\",\n          \"method\": \"get\",\n          \"summary\": \"Logs out current logged in user session.\",\n          \"version\": \"\",\n          \"tag\": \"user\",\n          \"segments\": [\n            {\n              \"value\": \"user\",\n              \"isParam\": false\n            },\n            {\n              \"value\": \"logout\",\n              \"isParam\": false\n            }\n          ]\n        }\n      ],\n      \"spec\": \"https://petstore3.swagger.io/api/v3/openapi.json\",\n      \"url\": \"https://petstore3.swagger.io/api/v3\"\n    }\n  }\n}"
+        }
+      },
+      "list": {
+        "stdout": "  petstore\t[project]\tlocal\t[api]\t19 routes  Sample Pet Store API\n  petstore\t[global, shadowed]\tlocal\t[api]\t19 routes  Sample Pet Store API\n",
+        "stderr": "",
+        "code": 0
+      },
+      "interfaces": ["api"],
+      "help": {
+        "": {
+          "stdout": "Petstore\n\nUsage: godmode petstore api <method> <resource> [id] [flags]\n\nInterfaces:\n  api            https://petstore3.swagger.io/api/v3\n\nOptions:\n  -v, --version  show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        },
+        "api": {
+          "stdout": "Petstore API\n\nUsage: godmode petstore api <method> <resource> [id] [flags]\n\nMethods:\n  GET                       retrieve a resource\n  POST                      create a resource or send a command\n  PUT                       replace a resource\n  DELETE                    remove a resource\n\nResources:\n  pet                       GET POST PUT DELETE (3 sub) Everything about your\n                            Pets.\n  store                     (2 sub)  Access to Petstore orders.\n  user                      GET POST PUT DELETE  (3 sub)  Operations about user.\n\nOptions:\n  -H, --header <key:value>  add a request header\n  -A, --all                 list all resources\n  -F, --filter <text>       fuzzy-filter resources by name\n  -X, --method <verb>       filter resources by HTTP method\n  -h, --help                show help for this subcommand\n  -v, --version             show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        }
+      },
+      "uninstall": {
+        "stdout": "",
+        "stderr": "Removed \"petstore\" [project]\n",
+        "code": 0
+      }
+    },
+    "slack": {
+      "install": {
+        "stdout": "",
+        "stderr": "Fetching https://raw.githubusercontent.com/slackapi/slack-api-specs/refs/heads/master/web-api/slack_web_openapi_v2.json...\nParsed 174 routes (versions: none)\nRegistered \"slack\" [project] - interfaces: api=174\n",
+        "code": 0,
+        "dirs": [".godmode", ".godmode/extensions"],
+        "files": {
+          ".godmode/.gitignore": "# godmode — runtime artifacts, do not commit\nnode_modules/\ncoding-agents/\npackage-lock.json\n",
+          ".godmode/extensions/slack.json": "{\n  \"name\": \"slack\",\n  \"slug\": \"slack\",\n  \"description\": \"Slack Web API\",\n  \"source\": \"local\",\n  \"auth\": {\n    \"env\": \"SLACK_TOKEN\"\n  },\n  \"interfaces\": {\n    \"api\": {\n      \"routes\": \"(174 compiled routes)\"\n    }\n  }\n}\n"
+        }
+      },
+      "list": {
+        "stdout": "  slack\t[project]\tlocal\t[api]\t174 routes  Slack Web API\n  slack\t[global, shadowed]\tlocal\t[api]\t174 routes  Slack Web API\n",
+        "stderr": "",
+        "code": 0
+      },
+      "interfaces": ["api"],
+      "help": {
+        "": {
+          "stdout": "Slack\n\nUsage: godmode slack api <method> <resource> [id] [flags]\n\nInterfaces:\n  api            https://slack.com/api\n\nOptions:\n  -v, --version  show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        },
+        "api": {
+          "stdout": "Slack API\n\n--> SLACK_TOKEN: missing bearer token\n\nUsage: godmode slack api <method> <resource> [id] [flags]\n\nMethods:\n  GET                         retrieve a resource\n  POST                        create a resource or send a command\n\nResources:\n  admin.apps.approve          POST\n  admin.apps.approved.list    GET\n  admin.apps.requests.list    GET\n  admin.apps.restrict         POST\n  admin.apps.restricted.list  GET\n  ...                         169 more resources. Use options to display more\n\nOptions:\n  -H, --header <key:value>    add a request header\n  -A, --all                   list all resources\n  -F, --filter <text>         fuzzy-filter resources by name\n  -X, --method <verb>         filter resources by HTTP method\n  -h, --help                  show help for this subcommand\n  -v, --version               show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        }
+      },
+      "uninstall": {
+        "stdout": "",
+        "stderr": "Removed \"slack\" [project]\n",
+        "code": 0
+      }
+    },
+    "stripe": {
+      "install": {
+        "stdout": "",
+        "stderr": "Fetching https://raw.githubusercontent.com/stripe/openapi/refs/heads/master/latest/openapi.spec3.yaml...\nParsed 706 routes (versions: v1, v2)\nRegistered \"stripe\" [project] - interfaces: api=706\n",
+        "code": 0,
+        "dirs": [".godmode", ".godmode/extensions"],
+        "files": {
+          ".godmode/.gitignore": "# godmode — runtime artifacts, do not commit\nnode_modules/\ncoding-agents/\npackage-lock.json\n",
+          ".godmode/extensions/stripe.json": "{\n  \"name\": \"stripe\",\n  \"slug\": \"stripe\",\n  \"description\": \"godmode enabled (API->CLI) command-line tool to interact with Stripe.\",\n  \"source\": \"local\",\n  \"auth\": {\n    \"env\": \"STRIPE_API_KEY\"\n  },\n  \"interfaces\": {\n    \"api\": {\n      \"routes\": \"(706 compiled routes)\"\n    }\n  }\n}\n"
+        }
+      },
+      "list": {
+        "stdout": "  stripe\t[project]\tlocal\t[api]\t706 routes  godmode enabled (API->CLI) command-line tool to interact with Stripe.\n  stripe\t[global, shadowed]\tlocal\t[api]\t706 routes  godmode enabled (API->CLI) command-line tool to interact with Stripe.\n",
+        "stderr": "",
+        "code": 0
+      },
+      "interfaces": ["api"],
+      "help": {
+        "": {
+          "stdout": "Stripe\n\nUsage: godmode stripe api <method> <resource> [id] [flags]\n\nInterfaces:\n  api            https://api.stripe.com\n\nOptions:\n  -v, --version  show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        },
+        "api": {
+          "stdout": "Stripe API\n\n--> STRIPE_API_KEY: missing bearer token\n\nUsage: godmode stripe api <method> <resource> [id] [flags]\n\nMethods:\n  GET                       retrieve a resource\n  POST                      create a resource or send a command\n  DELETE                    remove a resource\n\nResources:\n  account                   GET\n  account_links             POST\n  account_sessions          POST\n  accounts                  GET POST DELETE  (8 sub)\n  apple_pay                 (1 sub)\n  ...                       76 more resources. Use options to display more\n\nOptions:\n  -H, --header <key:value>  add a request header\n  -A, --all                 list all resources\n  -F, --filter <text>       fuzzy-filter resources by name\n  -X, --method <verb>       filter resources by HTTP method\n  -h, --help                show help for this subcommand\n  -v, --version             show extension spec versions\n",
+          "stderr": "",
+          "code": 0
+        }
+      },
+      "uninstall": {
+        "stdout": "",
+        "stderr": "Removed \"stripe\" [project]\n",
+        "code": 0
+      }
+    }
+  },
+  "unknownInstall": {
+    "stdout": "",
+    "stderr": "Installing {name} [project]...\nFailed to install {name}: npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/@godmode-cli%2f{name} - Not found\nnpm error 404\nnpm error 404  The requested resource '@godmode-cli/{name}@*' could not be found or you do not have permission to access it.\nnpm error 404\nnpm error 404 Note that you can also install from a\nnpm error 404 tarball, folder, http url, or git url.\nnpm error A complete log of this run can be found in: {home}/.npm/_logs/2026-11-26T15_47_34_773Z-debug-0.log\n",
+    "code": 1,
+    "dirs": [".godmode", ".godmode/extensions", ".npm", ".npm/_logs"],
+    "files": {
+      ".godmode/.gitignore": "# godmode — runtime artifacts, do not commit\nnode_modules/\ncoding-agents/\npackage-lock.json\n",
+      ".npm/_logs/2026-11-26T15_47_34_773Z-debug-0.log": "0 verbose cli /Users/tom/.vite-plus/js_runtime/node/26.13.1/bin/node /Users/tom/.vite-plus/js_runtime/node/26.13.1/bin/npm\n1 info using npm@11.20.0\n2 info using node@v26.13.1\n3 silly config load:file:/Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/npmrc\n4 silly config load:file:/private{home}/.godmode/.npmrc\n5 silly config load:file:{home}/.npmrc\n6 silly config load:file:/private{home}/.godmode/etc/npmrc\n7 verbose title npm install @godmode-cli/notarealextension\n8 verbose argv \"install\" \"@godmode-cli/notarealextension\" \"--prefix\" \"/private{home}/.godmode\"\n9 verbose logfile logs-max:10 dir:{home}/.npm/_logs/2026-11-26T15_47_34_773Z-\n10 verbose logfile {home}/.npm/_logs/2026-11-26T15_47_34_773Z-debug-0.log\n11 silly logfile done cleaning log files\n12 silly install-scripts no package.json at prefix Could not read package.json: Error: ENOENT: no such file or directory, open '/private{home}/.godmode/package.json'\n13 silly packumentCache heap:4395630592 maxSize:1098907648 maxEntrySize:549453824\n14 silly idealTree buildDeps\n15 silly fetch manifest @godmode-cli/notarealextension@*\n16 silly packumentCache full:https://registry.npmjs.org/@godmode-cli%2fnotarealextension cache-miss\n17 http fetch GET 404 https://registry.npmjs.org/@godmode-cli%2fnotarealextension 107ms (cache skip)\n18 silly placeDep ROOT @godmode-cli/notarealextension@ OK for:  want: *\n19 verbose stack HttpErrorGeneral: 404 Not Found - GET https://registry.npmjs.org/@godmode-cli%2fnotarealextension - Not found\n19 verbose stack     at /Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/node_modules/npm-registry-fetch/lib/check-response.js:103:15\n19 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n19 verbose stack     at async RegistryFetcher.packument (/Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/node_modules/pacote/lib/registry.js:90:19)\n19 verbose stack     at async RegistryFetcher.manifest (/Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/node_modules/pacote/lib/registry.js:128:23)\n19 verbose stack     at async #fetchManifest (/Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/build-ideal-tree.js:1362:20)\n19 verbose stack     at async #nodeFromEdge (/Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/build-ideal-tree.js:1178:19)\n19 verbose stack     at async #buildDepStep (/Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/build-ideal-tree.js:1015:15)\n19 verbose stack     at async Arborist.buildIdealTree (/Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/build-ideal-tree.js:180:7)\n19 verbose stack     at async Promise.all (index 1)\n19 verbose stack     at async Arborist.reify (/Users/tom/.vite-plus/js_runtime/node/26.13.1/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:118:5)\n20 verbose statusCode 404\n21 verbose pkgid @godmode-cli/notarealextension@*\n22 error code E404\n23 error 404 Not Found - GET https://registry.npmjs.org/@godmode-cli%2fnotarealextension - Not found\n24 error 404\n25 error 404  The requested resource '@godmode-cli/notarealextension@*' could not be found or you do not have permission to access it.\n26 error 404\n27 error 404 Note that you can also install from a\n28 error 404 tarball, folder, http url, or git url.\n29 silly unfinished npm timer reify 1795708054884\n30 silly unfinished npm timer reify:loadTrees 1795708054884\n31 verbose cwd /private{home}\n32 verbose os Darwin 27.2.0\n33 verbose node v26.13.1\n34 verbose npm  v11.20.0\n35 verbose exit 1\n36 verbose code 1\n37 error A complete log of this run can be found in: {home}/.npm/_logs/2026-11-26T15_47_34_773Z-debug-0.log\n",
+      ".npm/_update-notifier-last-checked": ""
+    }
+  }
+}

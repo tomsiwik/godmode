@@ -3,9 +3,9 @@ import { gitConfig } from "@/lib/layout.shared";
 import { cn } from "../../lib/cn";
 import { ThemeToggle } from "./theme-toggle";
 
-const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+export const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
-function GitHubIcon({ className }: { className?: string }) {
+export function GitHubIcon({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"

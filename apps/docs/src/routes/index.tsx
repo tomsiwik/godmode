@@ -1,8 +1,10 @@
-import { ElectricLogo } from "@godmode-cli/ui";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { InstallCommand } from "@/components/install-command";
-import { LandingHeader } from "@/components/layout/landing-header";
+import { Check } from "lucide-react";
+import { type MouseEvent, useEffect, useState } from "react";
+import { CloudShader } from "@/components/cloud-shader";
+import { GitHubIcon, githubUrl } from "@/components/layout/landing-header";
+import { LitControls } from "@/components/lit/controls";
+import { GodmodeTerminal } from "@/components/terminal/godmode-terminal";
 import { SITE_URL } from "@/lib/site";
 import { jsonLd } from "@/lib/structured-data";
 
@@ -10,38 +12,18 @@ const TITLE = "Godmode — the swiss army knife for coding agents";
 const DESCRIPTION =
   "One predictable CLI for every API, MCP server, and local command you install.";
 const OG_IMAGE = `${SITE_URL}/og/landing.webp`;
-const LOGO_CONTROLS = [
-  { key: "scale", label: "Scale", min: 0.1, max: 0.8, step: 0.01 },
-  { key: "intensity", label: "Intensity", min: 0.1, max: 3, step: 0.1 },
-  { key: "glow", label: "Glow", min: 0, max: 3, step: 0.1 },
-  { key: "thickness", label: "Thickness", min: 0.5, max: 4, step: 0.1 },
-  { key: "strands", label: "Strands", min: 1, max: 6, step: 1 },
-  { key: "bend", label: "Bend", min: 0, max: 2, step: 0.1 },
-  { key: "crackle", label: "Crackle", min: 0, max: 3, step: 0.1 },
-  { key: "flicker", label: "Flicker", min: 0, max: 1, step: 0.05 },
-  { key: "fill", label: "Fill", min: 0, max: 1, step: 0.05 },
-  { key: "speed", label: "Speed", min: 0.1, max: 4, step: 0.1 },
-  { key: "arcs", label: "Strike frequency", min: 0, max: 3, step: 0.1 },
-  { key: "arcCount", label: "Strike count", min: 0, max: 5, step: 1 },
-  { key: "arcReach", label: "Strike reach", min: 0.1, max: 2, step: 0.05 },
-  { key: "arcDuration", label: "Strike duration", min: 0.1, max: 3, step: 0.1 },
-  { key: "arcBend", label: "Strike bend", min: 0, max: 2, step: 0.1 },
-  {
-    key: "arcIntensity",
-    label: "Strike brightness",
-    min: 0,
-    max: 3,
-    step: 0.1,
-  },
-  { key: "arcThickness", label: "Strike width", min: 0.1, max: 3, step: 0.1 },
-] as const;
 
+const INSTALL_PROMPT = "Read https://godmode.so/llms.txt and install godmode.";
+const FEATURES = { armsAndEyes: false };
+
+// Landing page: volumetric cloud shader background with a lit
+// terminal pushed into it. ?lightControls shows the light's controls.
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => ({
-    logoControls:
-      search.logoControls === "1" ||
-      search.logoControls === 1 ||
-      search.logoControls === true
+    lightControls:
+      search.lightControls === "1" ||
+      search.lightControls === 1 ||
+      search.lightControls === true
         ? true
         : undefined,
   }),
@@ -84,85 +66,167 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { logoControls } = Route.useSearch();
-  const [logoSettings, setLogoSettings] = useState({
-    scale: 0.56,
-    intensity: 2.5,
-    glow: 0.2,
-    thickness: 0.9,
-    strands: 3,
-    bend: 0.1,
-    crackle: 3,
-    arcs: 0.9,
-    arcCount: 5,
-    arcReach: 0.75,
-    arcDuration: 0.7,
-    arcBend: 0.3,
-    arcIntensity: 2.2,
-    arcThickness: 0.4,
-    flicker: 0.55,
-    fill: 0,
-    speed: 1.5,
-  });
+  const { lightControls } = Route.useSearch();
+  const [started, setStarted] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
+    "idle",
+  );
+
+  useEffect(() => {
+    if (started) return;
+    const start = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Enter" ||
+        event.repeat ||
+        event.isComposing ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      // Focused controls keep their normal Enter action, including copying.
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest(
+          "button, a, input, textarea, select, [contenteditable]",
+        )
+      )
+        return;
+      event.preventDefault();
+      setStarted(true);
+    };
+    window.addEventListener("keydown", start);
+    return () => window.removeEventListener("keydown", start);
+  }, [started]);
+
+  useEffect(() => {
+    if (copyStatus !== "copied") return;
+    const timer = window.setTimeout(() => setCopyStatus("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyStatus]);
+
+  const copyPrompt = async (event: MouseEvent<HTMLButtonElement>) => {
+    // A pointer copy leaves Enter ready to start; keyboard copying keeps focus.
+    if (event.detail > 0) event.currentTarget.blur();
+    try {
+      await navigator.clipboard.writeText(INSTALL_PROMPT);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("error");
+    }
+  };
 
   return (
     <div className="flex flex-col min-h-screen bg-fd-background text-fd-foreground">
-      <LandingHeader />
-      <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-24 text-center">
-        <h1 className="sr-only">
-          Godmode — the swiss army knife for coding agents
-        </h1>
-        <div
-          className="pointer-events-none fixed inset-0"
-          role="img"
-          aria-label="godmode"
+      <header className="fixed inset-x-0 top-0 z-40">
+        <div className="mx-auto max-w-(--fd-layout-width) flex items-center px-4 md:px-6 h-18">
+          <a href="/" aria-label="home" className="flex items-center">
+            <img src="/godmode-nav.svg" alt="godmode" className="h-7 invert" />
+          </a>
+          <nav aria-label="Main navigation" className="ml-auto">
+            <a
+              href="/docs"
+              className="rounded-sm px-3 py-2 text-sm text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Docs
+            </a>
+          </nav>
+        </div>
+      </header>
+      <main className="relative flex flex-1 overflow-hidden">
+        <h1 className="sr-only">{TITLE}</h1>
+        <CloudShader
+          className="fixed inset-0 h-full w-full"
+          showArmsAndEyes={FEATURES.armsAndEyes}
+        />
+        <GodmodeTerminal
+          active={started}
+          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
         >
-          <ElectricLogo
-            src="/godmode-pixels.svg"
-            color="#ede9fe"
-            glowColor="#a78bfa"
-            {...logoSettings}
-            interactive={false}
-          />
-        </div>
-        <div className="relative z-10 flex w-full translate-y-28 flex-col items-center gap-6">
-          <p className="max-w-xl text-balance text-lg text-fd-muted-foreground">
-            The swiss army knife for coding agents, with extensions.
-          </p>
-          <InstallCommand className="max-w-lg" />
-        </div>
-        {logoControls && (
-          <aside className="fixed right-4 bottom-4 z-50 max-h-[calc(100vh-2rem)] w-64 overflow-y-auto rounded-lg border border-fd-border bg-fd-background/95 p-4 text-left shadow-xl backdrop-blur">
-            <p className="mb-3 text-sm font-medium">Temporary logo controls</p>
-            <div className="space-y-3">
-              {LOGO_CONTROLS.map(({ key, label, min, max, step }) => (
-                <label
-                  key={key}
-                  className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs"
+          {!started && (
+            <section
+              aria-label="Install Godmode"
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 px-5 text-[#c4ffd6] sm:px-8"
+            >
+              <h2 className="text-center text-base">Prompt</h2>
+              <div className="flex w-full max-w-sm items-center gap-3">
+                <p className="min-w-0 flex-1 text-balance text-sm leading-relaxed sm:text-base">
+                  {INSTALL_PROMPT}
+                </p>
+                <button
+                  type="button"
+                  onClick={copyPrompt}
+                  aria-label={
+                    copyStatus === "copied"
+                      ? "Copied!"
+                      : "Copy installation prompt"
+                  }
+                  title={
+                    copyStatus === "copied"
+                      ? "Copied!"
+                      : "Copy installation prompt"
+                  }
+                  className="flex size-10 shrink-0 items-center justify-center rounded-md text-current opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <span className="text-fd-muted-foreground">{label}</span>
-                  <output className="font-mono tabular-nums">
-                    {logoSettings[key]}
-                  </output>
-                  <input
-                    className="col-span-2 w-full accent-fd-primary"
-                    type="range"
-                    min={min}
-                    max={max}
-                    step={step}
-                    value={logoSettings[key]}
-                    onChange={(event) =>
-                      setLogoSettings((current) => ({
-                        ...current,
-                        [key]: Number(event.target.value),
-                      }))
-                    }
-                  />
-                </label>
-              ))}
-            </div>
-          </aside>
-        )}
+                  {copyStatus === "copied" ? (
+                    <Check aria-hidden className="size-4" />
+                  ) : (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="21"
+                      height="21"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="1.5"
+                      >
+                        <path d="M19.4 20H9.6a.6.6 0 0 1-.6-.6V9.6a.6.6 0 0 1 .6-.6h9.8a.6.6 0 0 1 .6.6v9.8a.6.6 0 0 1-.6.6" />
+                        <path d="M15 9V4.6a.6.6 0 0 0-.6-.6H4.6a.6.6 0 0 0-.6.6v9.8a.6.6 0 0 0 .6.6H9" />
+                      </g>
+                    </svg>
+                  )}
+                </button>
+              </div>
+              <span
+                role="status"
+                className={
+                  copyStatus === "error"
+                    ? "text-center text-sm text-white/80"
+                    : "sr-only"
+                }
+              >
+                {copyStatus === "copied"
+                  ? "Installation prompt copied."
+                  : copyStatus === "error"
+                    ? "Could not copy. Select the prompt to copy it manually."
+                    : ""}
+              </span>
+              <button
+                type="button"
+                onClick={() => setStarted(true)}
+                className="rounded-sm px-3 py-2 text-center text-sm text-current opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Press ENTER to try it out...
+              </button>
+            </section>
+          )}
+        </GodmodeTerminal>
+        {lightControls && <LitControls />}
+        <a
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          className="fixed right-4 bottom-5 z-40 text-white opacity-80 transition-opacity hover:opacity-100 md:right-6"
+        >
+          <GitHubIcon className="size-7" />
+        </a>
       </main>
     </div>
   );
