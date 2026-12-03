@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
 import type { ApiConfig, Manifest, Route } from 'godmode/spec';
-import { AuthStrategy } from '@godmode-cli/cli';
+import { AuthStrategy, secureFetch } from '@godmode-cli/cli';
 
 // ── introspection ───────────────────────────────────────────
 
@@ -31,7 +31,7 @@ interface GqlType {
 }
 
 async function introspect(url: string, headers: Record<string, string>): Promise<GqlType[]> {
-  const res = await fetch(url, {
+  const res = await secureFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify({ query: INTROSPECTION_QUERY }),
@@ -77,7 +77,7 @@ export async function parseGraphQL(name: string, config: ApiConfig): Promise<Man
     const isRemote = /^https?:\/\//.test(config.spec);
     if (isRemote) {
       process.stderr.write(`Fetching ${config.spec}...\n`);
-      const res = await fetch(config.spec);
+      const res = await secureFetch(config.spec);
       if (!res.ok) throw new Error(`Failed to fetch spec: ${res.status}`);
       types = parseSdl(await res.text());
     } else {

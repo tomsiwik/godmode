@@ -1,5 +1,5 @@
 import type { Manifest } from 'godmode/spec';
-import { AuthStrategy } from '@godmode-cli/cli';
+import { AuthStrategy, secureFetch } from '@godmode-cli/cli';
 import type { Match } from './match.js';
 
 interface RequestOptions {
@@ -70,7 +70,7 @@ export async function executeToString(manifest: Manifest, match: Match, options:
     process.stderr.write('\n');
   }
 
-  const response = await fetch(url.toString(), {
+  const response = await secureFetch(url.toString(), {
     method,
     headers,
     body: options.body || undefined,
