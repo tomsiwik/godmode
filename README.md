@@ -37,3 +37,9 @@ godmode stripe mcp                          # serve over MCP
 ```
 
 See the [docs](https://godmode.so) for installation, the full grammar, authentication, and integrations.
+
+## Transport security
+
+Godmode requires Node.js 24 or newer. Built-in API, schema, and remote MCP requests require HTTPS; HTTP is accepted only for `localhost`, `127.0.0.1`, and `::1` development endpoints. Embedded `data:` specifications remain supported.
+
+Configure the canonical endpoint URL: requests do not follow redirects, so credentials and bodies cannot be forwarded to a different endpoint. Certificate verification must remain enabled; `NODE_TLS_REJECT_UNAUTHORIZED=0` is rejected. Hybrid post-quantum TLS is negotiated when supported by both the Node runtime and the server; classical authenticated fallback remains available. Custom extension code is responsible for its own network requests.
