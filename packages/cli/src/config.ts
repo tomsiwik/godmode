@@ -16,6 +16,7 @@ import {
 import { interfaceRegistry } from './interface-registry.js';
 import type { InterfaceClass } from './interfaces.js';
 import { BUILTINS } from './builtins.js';
+import { isGlobalGodmode } from './settings.js';
 
 /** Global config directory — always `~/.godmode`. */
 export const GODMODE_HOME = resolve(homedir(), '.godmode');
@@ -81,13 +82,14 @@ package-lock.json
 
 /** Walk upward from `start` until a `.godmode/` directory is found. Returns
  *  the full path to the directory, or null if none exists between `start`
- *  and the filesystem root. Read-only — never creates anything. */
+ *  and the filesystem root, or if the nearest one is the global
+ *  `~/.godmode`. Read-only — never creates anything. */
 function findProjectGodmode(start: string = process.cwd()): string | null {
   let dir = resolve(start);
   const root = parsePath(dir).root;
   while (true) {
     const candidate = resolve(dir, '.godmode');
-    if (existsSync(candidate)) return candidate;
+    if (existsSync(candidate)) return isGlobalGodmode(candidate) ? null : candidate;
     if (dir === root) return null;
     dir = dirname(dir);
   }
@@ -309,6 +311,8 @@ async function resolveSource(input: string): Promise<{ name: string; source: Man
 // ── add: compile every declared interface, write a MultiManifest ──
 
 export async function addApi(input: string, scope: Scope = 'project') {
+  // In $HOME, `<cwd>/.godmode` is the global dir.
+  if (isGlobalGodmode(resolve(process.cwd(), '.godmode'))) scope = 'global';
   const extensionsDir = await ensureScopeDir(scope);
 
   const resolved = await resolveSource(input).catch(() => null);
