@@ -92,7 +92,7 @@ try {
     "godmode ext install petstore",
     /Fetching .+\nParsed \d+ routes.+\nRegistered "petstore"/,
   );
-  await run("godmode ext list", /petstore\t\[project\]/);
+  await run("godmode ext list", /petstore\t\[global\]/);
   await run("godmode petstore api", /Petstore API[\s\S]+Resources:/);
   await run(
     "godmode petstore api GET pet findByStatus status==available",

@@ -9,6 +9,7 @@ export const {
   readdirSync,
   readFileSync,
   readSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } = fs;
