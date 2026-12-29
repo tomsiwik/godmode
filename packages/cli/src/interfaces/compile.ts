@@ -30,6 +30,14 @@ export async function compileWithParser(
     ...(typeof values.url === 'string' ? { url: values.url } : {}),
     ...(typeof values.prefix === 'string' ? { prefix: values.prefix } : {}),
     ...(Array.isArray(values.versions) ? { versions: values.versions as VersionConfig[] } : {}),
+  }).catch((error: unknown) => {
+    // Parsers report a rejected request as "<what> failed: <status>" or "Failed to fetch spec: <status>".
+    const env = source.auth?.env;
+    const message = error instanceof Error ? error.message.trim() : '';
+    if (env && !process.env[env] && /^[^:]*failed[^:]*: 40[13]\b/i.test(message)) {
+      throw new Error(`${message}\nMissing ${env}. Set it in .env or export it in your shell.`);
+    }
+    throw error;
   });
 
   return {
