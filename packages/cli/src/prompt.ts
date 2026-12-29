@@ -2,15 +2,33 @@ import prompts from 'prompts';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stringify } from 'yaml';
+import { BUILTINS } from './builtins.js';
+import { EXIT_CODES } from './exit-codes.js';
+
+const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+
+function validateName(name: string): true | string {
+  if (!name) return 'Required';
+  if (name !== name.trim()) return 'Remove leading and trailing spaces';
+  const slug = slugify(name);
+  if (!/^[a-z0-9]/.test(slug)) return 'Must start with a letter (a-z) or digit';
+  if (BUILTINS.has(slug)) return `'${slug}' is a built-in godmode extension; pick another name`;
+  return true;
+}
 
 export async function configWizard() {
+  if (!process.stdin.isTTY) {
+    process.stderr.write(`'godmode ext create' needs an interactive terminal; write a manifest.yaml by hand instead (see 'godmode ext install --help').\n`);
+    process.exit(EXIT_CODES.usage);
+  }
+
   const response = await prompts([
     {
       type: 'text',
       name: 'name',
       message: 'API name',
       hint: 'e.g. stripe, github',
-      validate: (v: string) => v.length > 0 || 'Required',
+      validate: validateName,
     },
     {
       type: 'text',
@@ -54,9 +72,10 @@ export async function configWizard() {
     },
   ], { onCancel: () => { console.log('Aborted.'); process.exit(0); } });
 
+  const slug = slugify(response.name);
   const config: Record<string, any> = {
     name: response.name.charAt(0).toUpperCase() + response.name.slice(1),
-    slug: response.name.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+    slug,
     interfaces: {
       api: {
         spec: response.spec,
@@ -74,8 +93,7 @@ export async function configWizard() {
   }
 
   const yaml = stringify(config);
-  const dirname = response.name.toLowerCase().replace(/[^a-z0-9-]/g, '-');
-  const filename = `${dirname}/manifest.yaml`;
+  const filename = `${slug}/manifest.yaml`;
 
   console.log(`\n\x1b[2m${yaml}\x1b[0m`);
 
@@ -89,8 +107,8 @@ export async function configWizard() {
   if (!write) { console.log('Aborted.'); return; }
 
   const filepath = resolve(process.cwd(), filename);
-  mkdirSync(resolve(process.cwd(), dirname), { recursive: true });
+  mkdirSync(resolve(process.cwd(), slug), { recursive: true });
   writeFileSync(filepath, yaml);
   console.log(`\nSaved ${filepath}`);
-  console.log(`Run \x1b[1mgodmode ext install ./${dirname}\x1b[0m to register it.`);
+  console.log(`Run \x1b[1mgodmode ext install ./${slug}\x1b[0m to register it.`);
 }
