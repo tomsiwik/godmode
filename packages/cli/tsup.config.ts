@@ -3,7 +3,7 @@ import { defineConfig } from 'tsup';
 export default defineConfig({
   entry: ['src/index.ts', 'src/mcp-server.ts', 'src/interface-sdk.ts'],
   format: ['esm'],
-  target: 'node20',
+  target: 'node24',
   clean: true,
   // Bundle internal workspace packages so their .ts-only exports don't
   // require a TS-loader at runtime.

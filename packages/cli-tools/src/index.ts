@@ -1,4 +1,5 @@
 // Shared CLI primitives used by the godmode CLI and built-in commands
+export { secureFetch } from './transport.js';
 // (e.g. @godmode-cli/command-agent). Keep this package small and free of
 // manifest/spec types so anything that renders help can depend on it
 // without pulling in the whole CLI.

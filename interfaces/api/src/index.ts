@@ -1,9 +1,10 @@
+import { secureFetch } from '@godmode-cli/cli';
 import { parse as parseYaml } from 'yaml';
 import type { ApiConfig, Manifest, Route, Segment, VersionConfig } from 'godmode/spec';
 
 export async function parseOpenApi(name: string, config: ApiConfig): Promise<Manifest> {
   process.stderr.write(`Fetching ${config.spec}...\n`);
-  const res = await fetch(config.spec!);
+  const res = await secureFetch(config.spec!);
   if (!res.ok) throw new Error(`Failed to fetch spec: ${res.status} ${res.statusText}`);
   const text = await res.text();
 

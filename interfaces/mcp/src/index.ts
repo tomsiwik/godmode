@@ -1,5 +1,5 @@
 import type { ApiConfig, Manifest, Route } from 'godmode/spec';
-import { AuthStrategy } from '@godmode-cli/cli';
+import { AuthStrategy, secureFetch } from '@godmode-cli/cli';
 
 // ── MCP JSON-RPC client ─────────────────────────────────────
 
@@ -41,7 +41,7 @@ async function mcpRequest(
   };
   if (sessionId) reqHeaders['Mcp-Session-Id'] = sessionId;
 
-  const res = await fetch(url, {
+  const res = await secureFetch(url, {
     method: 'POST',
     headers: reqHeaders,
     body: JSON.stringify(body),
@@ -119,7 +119,7 @@ export async function parseMcp(name: string, config: ApiConfig): Promise<Manifes
   const sessionId = init.sessionId;
 
   // Send initialized notification
-  await fetch(config.url, {
+  await secureFetch(config.url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -207,7 +207,7 @@ export async function executeMcpTool(
   const sessionId = init.sessionId;
 
   // Send initialized notification
-  await fetch(config.url, {
+  await secureFetch(config.url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
