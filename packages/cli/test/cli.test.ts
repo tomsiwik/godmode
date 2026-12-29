@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { gm, gmIn } from './adapter';
+import { gm, gmIn, gmResult } from './adapter';
 
 const seg = (value: string, isParam = false) => ({ value, isParam });
 
@@ -207,6 +207,32 @@ describe('core CLI', () => {
     { name: 'unknown resource', args: ['stripe', 'api', 'GET', 'nonexistent'], contains: 'No GET route' },
   ])('$name', ({ args, contains }) => {
     expect(gm(...args)).toContain(contains);
+  });
+
+  it.each([
+    { name: 'unknown root option', args: ['--bogus', 'extra'], contains: "Unknown option '--bogus'." },
+    { name: 'unknown interface flag', args: ['stripe', 'api', '--bogus'], contains: 'Unknown flag: --bogus' },
+    { name: 'ext install without a name', args: ['ext', 'install'], contains: 'Usage: godmode ext install' },
+    { name: 'ext uninstall without a name', args: ['ext', 'uninstall'], contains: 'Usage: godmode ext uninstall' },
+    { name: 'ext update without a name', args: ['ext', 'update'], contains: 'Usage: godmode ext update' },
+  ])('$name is a usage error', ({ args, contains }) => {
+    const result = gmResult(undefined, ...args);
+    expect(result.status).toBe(2);
+    expect(result.output).toContain(contains);
+  });
+
+  // ── leading flags ─────────────────────────────────────
+
+  it.each(['-h', '--help', '-v', '--version'])('%s ignores trailing arguments', (flag) => {
+    const result = gmResult(undefined, flag, 'extra');
+    expect(result.status).toBe(0);
+    expect(result.output).toBe(gm(flag));
+  });
+
+  it.each(['-g', '--global'])('ext accepts %s before the subcommand', (flag) => {
+    const result = gmResult(undefined, 'ext', flag, 'list');
+    expect(result.status).toBe(0);
+    expect(result.output).toBe(gm('ext', 'list', flag));
   });
 });
 

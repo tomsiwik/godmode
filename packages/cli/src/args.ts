@@ -1,3 +1,5 @@
+import { EXIT_CODES } from './exit-codes.js';
+
 export interface ParsedArgs {
   segments: string[];
   method: string;
@@ -55,7 +57,7 @@ export function parseArgs(args: string[]): ParsedArgs {
       default:
         if (arg.startsWith('-')) {
           process.stderr.write(`Unknown flag: ${arg}\n`);
-          process.exit(1);
+          process.exit(EXIT_CODES.usage);
         }
         // HTTP method — required, only at the leading position (right after
         // the interface, e.g. `godmode stripe api GET account`). Case-

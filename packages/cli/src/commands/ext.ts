@@ -17,29 +17,27 @@ function extractScope(args: string[]): { rest: string[]; scope: Scope | undefine
 }
 
 export async function runExt(rest: string[]) {
-  const cmd = rest[0];
+  const { rest: [cmd, ...cmdArgs], scope } = extractScope(rest);
   if (!cmd || cmd === '--help' || cmd === '-h') {
     showExtHelp();
     return;
   }
 
-  const { rest: cmdArgs, scope } = extractScope(rest.slice(1));
-
   if (cmd === 'install') {
-    if (!cmdArgs[0]) { console.error('Usage: godmode ext install [-g] <name|folder>'); process.exit(1); }
+    if (!cmdArgs[0]) { console.error('Usage: godmode ext install [-g] <name|folder>'); process.exit(EXIT_CODES.usage); }
     const { runAdd } = await import('./add.js');
     await runAdd(cmdArgs, scope ?? 'project');
     return;
   }
 
   if (cmd === 'uninstall') {
-    if (!cmdArgs[0]) { console.error('Usage: godmode ext uninstall [-g] <name>'); process.exit(1); }
+    if (!cmdArgs[0]) { console.error('Usage: godmode ext uninstall [-g] <name>'); process.exit(EXIT_CODES.usage); }
     await removeApi(cmdArgs[0], scope);
     return;
   }
 
   if (cmd === 'update') {
-    if (!cmdArgs[0]) { console.error('Usage: godmode ext update [-g] <name>'); process.exit(1); }
+    if (!cmdArgs[0]) { console.error('Usage: godmode ext update [-g] <name>'); process.exit(EXIT_CODES.usage); }
     await updateApi(cmdArgs[0], scope);
     return;
   }
