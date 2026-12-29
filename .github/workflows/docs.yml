@@ -5,6 +5,11 @@ on:
     paths:
       - "apps/docs/**"
       - "packages/ui/**"
+      - "packages/cli/**"
+      - "packages/cli-tools/**"
+      - "interfaces/**"
+      - "commands/**"
+      - "extensions/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/docs.yml"
   push:
@@ -12,6 +17,11 @@ on:
     paths:
       - "apps/docs/**"
       - "packages/ui/**"
+      - "packages/cli/**"
+      - "packages/cli-tools/**"
+      - "interfaces/**"
+      - "commands/**"
+      - "extensions/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/docs.yml"
 

@@ -2,10 +2,10 @@ import { ElectricLogo } from "@godmode-cli/ui";
 import type { Terminal } from "ghostty-web";
 import { type ReactNode, useEffect, useRef } from "react";
 import { onLitLightColor, registerLit } from "@/components/lit/registry";
-import captured from "./cli-output.json";
+import type { Shell } from "./shell";
 
 // The /v2 terminal: a real ghostty-web terminal on a just-bash shell (./shell)
-// whose one program is `godmode`. It's a recess pushed into the nebula, pitch
+// whose one program is `godmode`, the real CLI. It's a recess pushed into the nebula, pitch
 // black. The DOM stays in place (focus, typing, selection) but is invisible:
 // the cloud shader draws it, lit, from the registry and from the terminal's
 // own canvas (with the godmode logo composited over the command's name).
@@ -51,6 +51,11 @@ const C = {
   string: sgr("#e5c07b"),
   placeholder: sgr("#4a4d55"),
 };
+// Output's escape sequences, and those back to the default colour.
+// biome-ignore lint/suspicious/noControlCharactersInRegex: terminal output
+const ESCAPES = /\x1b(?:\[[0-9;?]*[@-~]|[78])/g;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: terminal output
+const DEFAULT_COLOR = /\x1b\[(?:0|39)?m/g;
 // The logo replaces the command's name: written concealed (SGR 8), drawn over.
 const CONCEAL = "\x1b[8m";
 const KNOWN = new Set([
@@ -64,6 +69,8 @@ const KNOWN = new Set([
   "clear",
   "whoami",
   "cd",
+  "export",
+  "reset",
 ]);
 
 function highlight(line: string, logoPad: number) {
@@ -94,10 +101,12 @@ function highlight(line: string, logoPad: number) {
 }
 
 // Sized to fit the root --help and nothing more: the command, a blank line
-// above its output, the output and the next prompt.
-const HELP = captured.commands["--help"].stdout.split("\n").slice(0, -1);
-const ROWS = HELP.length + 3;
-const COLS = Math.max(...HELP.map((l) => l.length)) + 2;
+// above its output, the output and the next prompt. Its size is written down
+// (scripts/verify-terminal.mjs checks it): the tube is laid out before the CLI
+// loads.
+const HELP = { rows: 18, columns: 62 };
+const ROWS = HELP.rows + 3;
+const COLS = HELP.columns + 2;
 
 // The CRT (public/crt-monitor.png, cut out of the reference art): its size,
 // and its curved glass within it, in its own pixels.
@@ -186,457 +195,465 @@ export function GodmodeTerminal({
     const unregisters: (() => void)[] = [];
     let disposed = false;
     let term: Terminal | null = null;
+    let shell: Shell | undefined;
     let blink: number | undefined;
     let offLight: (() => void) | undefined;
 
     void Promise.all([
       import("ghostty-web"),
-      import("./shell"),
+      import("./shell").then(async ({ createShell }) => {
+        shell = await createShell(COLS, ROWS);
+        if (disposed) shell.dispose();
+        return shell;
+      }),
       loadLogo(),
       loadFont(),
       loadMonitor(),
       loadImage(GLASS_MASK),
-    ]).then(
-      async ([
-        { init, Terminal },
-        { createShell },
-        logo,
-        ,
-        monitor,
-        glassMask,
-      ]) => {
-        await init();
-        if (disposed) return;
-        const fontSize = fontSizeFor(window.innerWidth, window.innerHeight);
-        const t = new Terminal({
-          cols: COLS,
-          rows: ROWS,
-          fontSize,
-          fontFamily: FONT,
-          cursorBlink: true,
-          cursorStyle: "block",
-          theme: {
-            background: BG,
-            foreground: FG,
-            cursor: FG,
-            cursorAccent: BG,
-          },
-        });
-        term = t;
-        terminalRef.current = t;
-        t.open(container);
-        const canvas = container.querySelector("canvas");
+    ]).then(async ([{ init, Terminal }, shell, logo, , monitor, glassMask]) => {
+      await init();
+      if (disposed) return;
+      const fontSize = fontSizeFor(window.innerWidth, window.innerHeight);
+      const t = new Terminal({
+        cols: COLS,
+        rows: ROWS,
+        fontSize,
+        fontFamily: FONT,
+        cursorBlink: true,
+        cursorStyle: "block",
+        theme: {
+          background: BG,
+          foreground: FG,
+          cursor: FG,
+          cursorAccent: BG,
+        },
+      });
+      term = t;
+      terminalRef.current = t;
+      t.open(container);
+      const canvas = container.querySelector("canvas");
 
-        // Scale the monitor so its glass just holds the terminal's text (the
-        // last two columns are the cursor's and under ghostty's scrollbar).
-        const tw = ((canvas?.clientWidth ?? 0) * (COLS - 2)) / COLS;
-        const th = canvas?.clientHeight ?? 0;
-        // The padding grows with the text (PAD is for 14px).
-        const em = fontSize / 14;
-        const k = Math.max(
-          (tw + 2 * PAD.x * em) / GLASS.w,
-          (th + 2 * PAD.y * em) / GLASS.h,
-        );
-        const px = (v: number) => `${v * k}px`;
-        // The electricity's canvas: the outline's size with room for its arcs,
-        // all but the tube's own silhouette (it's behind it).
-        if (electricRef.current)
-          Object.assign(electricRef.current.style, {
-            width: px(OUTLINE.w * OUTLINE.room),
-            height: px(OUTLINE.h * OUTLINE.room),
-            maskSize: `100% 100%, ${px(MONITOR.w)} ${px(MONITOR.h)}`,
-            webkitMaskSize: `100% 100%, ${px(MONITOR.w)} ${px(MONITOR.h)}`,
-          });
-        Object.assign(monitorEl.style, {
-          width: px(MONITOR.w),
-          height: px(MONITOR.h),
-          borderRadius: px(MONITOR.radius),
+      // Scale the monitor so its glass just holds the terminal's text (the
+      // last two columns are the cursor's and under ghostty's scrollbar).
+      const tw = ((canvas?.clientWidth ?? 0) * (COLS - 2)) / COLS;
+      const th = canvas?.clientHeight ?? 0;
+      // The padding grows with the text (PAD is for 14px).
+      const em = fontSize / 14;
+      const k = Math.max(
+        (tw + 2 * PAD.x * em) / GLASS.w,
+        (th + 2 * PAD.y * em) / GLASS.h,
+      );
+      const px = (v: number) => `${v * k}px`;
+      // The electricity's canvas: the outline's size with room for its arcs,
+      // all but the tube's own silhouette (it's behind it).
+      if (electricRef.current)
+        Object.assign(electricRef.current.style, {
+          width: px(OUTLINE.w * OUTLINE.room),
+          height: px(OUTLINE.h * OUTLINE.room),
+          maskSize: `100% 100%, ${px(MONITOR.w)} ${px(MONITOR.h)}`,
+          webkitMaskSize: `100% 100%, ${px(MONITOR.w)} ${px(MONITOR.h)}`,
         });
-        const padX = (GLASS.w * k - tw) / 2;
-        const padY = (GLASS.h * k - th) / 2;
-        Object.assign(glassEl.style, {
-          left: px(GLASS.x),
-          top: px(GLASS.y),
-          width: px(GLASS.w),
-          height: px(GLASS.h),
-          borderRadius: px(GLASS.radius),
-          padding: `${padY}px ${padX}px`,
-        });
-        unregisters.push(
-          registerLit(monitorEl, {
-            level: 1,
-            raise: RAISE,
-            textGlow: false,
-            texture: "image",
-            textureSource: () => monitor,
-          }),
-        );
+      Object.assign(monitorEl.style, {
+        width: px(MONITOR.w),
+        height: px(MONITOR.h),
+        borderRadius: px(MONITOR.radius),
+      });
+      const padX = (GLASS.w * k - tw) / 2;
+      const padY = (GLASS.h * k - th) / 2;
+      Object.assign(glassEl.style, {
+        left: px(GLASS.x),
+        top: px(GLASS.y),
+        width: px(GLASS.w),
+        height: px(GLASS.h),
+        borderRadius: px(GLASS.radius),
+        padding: `${padY}px ${padX}px`,
+      });
+      unregisters.push(
+        registerLit(monitorEl, {
+          level: 1,
+          raise: RAISE,
+          textGlow: false,
+          texture: "image",
+          textureSource: () => monitor,
+        }),
+      );
 
-        // The terminal's pixels with the logo over every concealed "godmode"
-        // (the command's name): what the shader shows.
-        const composite = document.createElement("canvas");
-        const ctx = composite.getContext("2d");
-        let logos: { col: number; row: number }[] = [];
-        const scan = () => {
-          logos = [];
-          const buffer = t.buffer.active;
-          const scroll = Math.floor(
-            (t as unknown as { viewportY?: number }).viewportY ?? 0,
-          );
-          const first = buffer.length - t.rows - scroll;
-          for (let row = 0; row < t.rows; row++) {
-            const line = buffer.getLine(first + row);
-            if (!line) continue;
-            let start = -1;
-            for (let col = 0; col <= line.length; col++) {
-              const invisible =
-                col < line.length && !!line.getCell(col)?.isInvisible();
-              if (invisible && start < 0) start = col;
-              if (!invisible && start >= 0) {
-                if (
-                  line.translateToString(false, start, col).trimEnd() ===
-                  "godmode"
-                )
-                  logos.push({ col: start, row });
-                start = -1;
-              }
+      // The terminal's pixels with the logo over every concealed "godmode"
+      // (the command's name): what the shader shows.
+      const composite = document.createElement("canvas");
+      const ctx = composite.getContext("2d");
+      let logos: { col: number; row: number }[] = [];
+      const scan = () => {
+        logos = [];
+        const buffer = t.buffer.active;
+        const scroll = Math.floor(
+          (t as unknown as { viewportY?: number }).viewportY ?? 0,
+        );
+        const first = buffer.length - t.rows - scroll;
+        for (let row = 0; row < t.rows; row++) {
+          const line = buffer.getLine(first + row);
+          if (!line) continue;
+          let start = -1;
+          for (let col = 0; col <= line.length; col++) {
+            const invisible =
+              col < line.length && !!line.getCell(col)?.isInvisible();
+            if (invisible && start < 0) start = col;
+            if (!invisible && start >= 0) {
+              if (
+                line.translateToString(false, start, col).trimEnd() ===
+                "godmode"
+              )
+                logos.push({ col: start, row });
+              start = -1;
             }
           }
-        };
-        // Re-scan once a write is parsed, and when the view scrolls.
-        // ghostty-web throws on an empty write.
-        const write = (data: string) => {
-          if (data) t.write(data, scan);
-        };
-        t.onScroll(scan);
-        // The logo's letters (rows 2-4 of its 7) span the text's x-height, its
-        // baseline on the text's; each logo pixel is a whole number of device
-        // pixels. It's wider than "godmode" in the terminal font: the command
-        // gets that many concealed cells more (logoPad).
-        const dpr = canvas ? canvas.width / canvas.clientWidth : 1;
-        const measure = document.createElement("canvas").getContext("2d");
-        let xHeight = fontSize * 0.53;
-        if (measure) {
-          measure.font = `${fontSize}px ${FONT}`;
-          xHeight = measure.measureText("x").actualBoundingBoxAscent || xHeight;
         }
-        const unit = Math.max(1, Math.round((xHeight * dpr) / 3));
-        const metrics = (
-          t as unknown as { renderer?: { metrics?: { baseline: number } } }
-        ).renderer?.metrics;
-        const baseline =
-          (metrics?.baseline ?? Math.ceil(fontSize * 0.8) + 1) * dpr;
-        const cellW = canvas ? canvas.width / t.cols : 1;
-        const logoPad = Math.max(0, Math.ceil((LOGO_W * unit) / cellW) - 7);
-        let textColor = FG;
-        // The glass's pixels: the terminal inside its padding.
-        const ox = Math.round(padX * dpr);
-        const oy = Math.round(padY * dpr);
-        const source = () => {
-          if (!canvas || !ctx) return canvas;
-          const gw = Math.round(glassEl.clientWidth * dpr);
-          const gh = Math.round(glassEl.clientHeight * dpr);
-          if (composite.width !== gw) composite.width = gw;
-          if (composite.height !== gh) composite.height = gh;
-          // Its near-black background is see-through glass (the shader).
-          ctx.fillStyle = BG;
-          ctx.fillRect(0, 0, gw, gh);
-          if (activeRef.current) {
-            ctx.drawImage(canvas, ox, oy);
-            const cw = canvas.width / t.cols;
-            const ch = canvas.height / t.rows;
-            const end = ox + canvas.width;
-            // Right to left within a row: each logo closes the gap its padding
-            // cells leave, moving the rest of the row left, so exactly one space
-            // follows it.
-            const order = [...logos].sort(
-              (a, b) => a.row - b.row || b.col - a.col,
-            );
-            for (const { col, row } of order) {
-              const x = ox + Math.round(col * cw);
-              const top = oy + Math.round(row * ch);
-              const bottom = oy + Math.round((row + 1) * ch);
-              const rest = ox + Math.round((col + 7 + logoPad) * cw);
-              const to = x + LOGO_W * unit;
-              ctx.drawImage(
-                composite,
-                rest,
-                top,
-                end - rest,
-                bottom - top,
-                to,
-                top,
-                end - rest,
-                bottom - top,
-              );
-              ctx.fillStyle = BG;
-              ctx.fillRect(x, top, to - x, bottom - top);
-              ctx.fillRect(to + end - rest, top, rest - to, bottom - top);
-              ctx.fillStyle = textColor;
-              const y = oy + Math.round(row * ch + baseline) - 5 * unit;
-              for (const [lx, ly] of logo)
-                ctx.fillRect(x + lx * unit, y + ly * unit, unit, unit);
-            }
-          }
-          // Cut to the face's shape (its alpha: the shader keeps only that).
-          ctx.globalCompositeOperation = "destination-in";
-          ctx.drawImage(
-            glassMask,
-            GLASS.x,
-            GLASS.y,
-            GLASS.w,
-            GLASS.h,
-            0,
-            0,
-            gw,
-            gh,
+      };
+      // Re-scan once a write is parsed, and when the view scrolls.
+      // ghostty-web throws on an empty write.
+      const write = (data: string) => {
+        if (data) t.write(data, scan);
+      };
+      t.onScroll(scan);
+      // The logo's letters (rows 2-4 of its 7) span the text's x-height, its
+      // baseline on the text's; each logo pixel is a whole number of device
+      // pixels. It's wider than "godmode" in the terminal font: the command
+      // gets that many concealed cells more (logoPad).
+      const dpr = canvas ? canvas.width / canvas.clientWidth : 1;
+      const measure = document.createElement("canvas").getContext("2d");
+      let xHeight = fontSize * 0.53;
+      if (measure) {
+        measure.font = `${fontSize}px ${FONT}`;
+        xHeight = measure.measureText("x").actualBoundingBoxAscent || xHeight;
+      }
+      const unit = Math.max(1, Math.round((xHeight * dpr) / 3));
+      const metrics = (
+        t as unknown as { renderer?: { metrics?: { baseline: number } } }
+      ).renderer?.metrics;
+      const baseline =
+        (metrics?.baseline ?? Math.ceil(fontSize * 0.8) + 1) * dpr;
+      const cellW = canvas ? canvas.width / t.cols : 1;
+      const logoPad = Math.max(0, Math.ceil((LOGO_W * unit) / cellW) - 7);
+      let textColor = FG;
+      // The glass's pixels: the terminal inside its padding.
+      const ox = Math.round(padX * dpr);
+      const oy = Math.round(padY * dpr);
+      const source = () => {
+        if (!canvas || !ctx) return canvas;
+        const gw = Math.round(glassEl.clientWidth * dpr);
+        const gh = Math.round(glassEl.clientHeight * dpr);
+        if (composite.width !== gw) composite.width = gw;
+        if (composite.height !== gh) composite.height = gh;
+        // Its near-black background is see-through glass (the shader).
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, gw, gh);
+        if (activeRef.current) {
+          ctx.drawImage(canvas, ox, oy);
+          const cw = canvas.width / t.cols;
+          const ch = canvas.height / t.rows;
+          const end = ox + canvas.width;
+          // Right to left within a row: each logo closes the gap its padding
+          // cells leave, moving the rest of the row left, so exactly one space
+          // follows it.
+          const order = [...logos].sort(
+            (a, b) => a.row - b.row || b.col - a.col,
           );
-          ctx.globalCompositeOperation = "source-over";
-          return composite;
-        };
-        unregisters.push(
-          registerLit(glassEl, {
-            level: 1,
-            raise: RAISE,
-            texture: "screen",
-            textureSource: source,
-            clear: GLASS_CLEAR,
-          }),
+          for (const { col, row } of order) {
+            const x = ox + Math.round(col * cw);
+            const top = oy + Math.round(row * ch);
+            const bottom = oy + Math.round((row + 1) * ch);
+            const rest = ox + Math.round((col + 7 + logoPad) * cw);
+            const to = x + LOGO_W * unit;
+            ctx.drawImage(
+              composite,
+              rest,
+              top,
+              end - rest,
+              bottom - top,
+              to,
+              top,
+              end - rest,
+              bottom - top,
+            );
+            ctx.fillStyle = BG;
+            ctx.fillRect(x, top, to - x, bottom - top);
+            ctx.fillRect(to + end - rest, top, rest - to, bottom - top);
+            ctx.fillStyle = textColor;
+            const y = oy + Math.round(row * ch + baseline) - 5 * unit;
+            for (const [lx, ly] of logo)
+              ctx.fillRect(x + lx * unit, y + ly * unit, unit, unit);
+          }
+        }
+        // Cut to the face's shape (its alpha: the shader keeps only that).
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.drawImage(
+          glassMask,
+          GLASS.x,
+          GLASS.y,
+          GLASS.w,
+          GLASS.h,
+          0,
+          0,
+          gw,
+          gh,
         );
+        ctx.globalCompositeOperation = "source-over";
+        return composite;
+      };
+      unregisters.push(
+        registerLit(glassEl, {
+          level: 1,
+          raise: RAISE,
+          texture: "screen",
+          textureSource: source,
+          clear: GLASS_CLEAR,
+        }),
+      );
 
-        // The renderer is internal; slow its blink when it's there, and no
-        // scrollbar (not part of a CRT; it would blank the last column).
-        const renderer = (
+      // The renderer is internal; slow its blink when it's there, and no
+      // scrollbar (not part of a CRT; it would blank the last column).
+      const renderer = (
+        t as unknown as {
+          renderer?: {
+            stopCursorBlink?: () => void;
+            renderScrollbar?: () => void;
+            cursorVisible: boolean;
+          };
+        }
+      ).renderer;
+      if (renderer?.renderScrollbar) renderer.renderScrollbar = () => {};
+      if (renderer?.stopCursorBlink) {
+        renderer.stopCursorBlink();
+        blink = window.setInterval(() => {
+          renderer.cursorVisible = !renderer.cursorVisible;
+        }, BLINK_MS);
+      }
+
+      let line = "";
+      // Where the cursor is in the line (← → move it; typing inserts there).
+      let cursor = 0;
+      let placeholder = true;
+      let busy = false;
+      // A command runs: keys go to it.
+      let running = false;
+      // Up / down walk the commands run so far, like a shell's history.
+      const history: string[] = [];
+      let back = 0;
+      let draft = "";
+      const promptText = () => `${C.prompt}${shell.cwd()} ${C.text}$${RESET} `;
+      // Terminal columns the line's first n characters take: a godmode in
+      // a command's place is followed by logoPad cells (the logo's room,
+      // closed up again by the composite).
+      const cellsBefore = (n: number) => {
+        let cells = n;
+        let at = 0;
+        let command = true;
+        for (const token of line.split(/(\s+|&&|\|\||[;|])/)) {
+          if (!token) continue;
+          at += token.length;
+          if (/^\s+$/.test(token)) continue;
+          if (/^(&&|\|\||[;|])$/.test(token)) {
+            command = true;
+            continue;
+          }
+          if (command && token === "godmode" && at <= n) cells += logoPad;
+          command = false;
+        }
+        return cells;
+      };
+      const redraw = () => {
+        write(`\r${promptText()}${highlight(line, logoPad)}\x1b[K`);
+        if (placeholder && line === "") {
+          write(
+            `${C.placeholder}${PLACEHOLDER}${RESET}\x1b[${PLACEHOLDER.length}D`,
+          );
+          return;
+        }
+        const back = cellsBefore(line.length) - cellsBefore(cursor);
+        if (back > 0) write(`\x1b[${back}D`);
+      };
+      const edit = (next: string, at: number) => {
+        line = next;
+        cursor = Math.max(0, Math.min(at, next.length));
+        placeholder = false;
+        redraw();
+      };
+      // A word's start before the cursor, or its end after it.
+      const wordLeft = () =>
+        line.slice(0, cursor).replace(/\S+\s*$|\s+$/, "").length;
+      const wordRight = () =>
+        cursor + (/^\s*\S+/.exec(line.slice(cursor))?.[0].length ?? 0);
+      // The text takes the scene light's colour (the nebula's brightest spot).
+      offLight = onLitLightColor((c) => {
+        const hex = `#${c
+          .map((v) =>
+            Math.round(Math.min(Math.max(v, 0), 1) * 255)
+              .toString(16)
+              .padStart(2, "0"),
+          )
+          .join("")}`;
+        textColor = hex;
+        // Theme changes after open() aren't supported; the renderer's own
+        // setTheme recolours what it draws from the theme (the cursor).
+        (
           t as unknown as {
-            renderer?: {
-              stopCursorBlink?: () => void;
-              renderScrollbar?: () => void;
-              cursorVisible: boolean;
-            };
+            renderer?: { setTheme?: (theme: object) => void };
           }
-        ).renderer;
-        if (renderer?.renderScrollbar) renderer.renderScrollbar = () => {};
-        if (renderer?.stopCursorBlink) {
-          renderer.stopCursorBlink();
-          blink = window.setInterval(() => {
-            renderer.cursorVisible = !renderer.cursorVisible;
-          }, BLINK_MS);
-        }
-
-        const shell = createShell();
-        let line = "";
-        // Where the cursor is in the line (← → move it; typing inserts there).
-        let cursor = 0;
-        let placeholder = true;
-        let busy = false;
-        // Up / down walk the commands run so far, like a shell's history.
-        const history: string[] = [];
-        let back = 0;
-        let draft = "";
-        const promptText = () =>
-          `${C.prompt}${shell.cwd()} ${C.text}$${RESET} `;
-        // Terminal columns the line's first n characters take: a godmode in
-        // a command's place is followed by logoPad cells (the logo's room,
-        // closed up again by the composite).
-        const cellsBefore = (n: number) => {
-          let cells = n;
-          let at = 0;
-          let command = true;
-          for (const token of line.split(/(\s+|&&|\|\||[;|])/)) {
-            if (!token) continue;
-            at += token.length;
-            if (/^\s+$/.test(token)) continue;
-            if (/^(&&|\|\||[;|])$/.test(token)) {
-              command = true;
-              continue;
-            }
-            if (command && token === "godmode" && at <= n) cells += logoPad;
-            command = false;
-          }
-          return cells;
-        };
-        const redraw = () => {
-          write(`\r${promptText()}${highlight(line, logoPad)}\x1b[K`);
-          if (placeholder && line === "") {
-            write(
-              `${C.placeholder}${PLACEHOLDER}${RESET}\x1b[${PLACEHOLDER.length}D`,
-            );
-            return;
-          }
-          const back = cellsBefore(line.length) - cellsBefore(cursor);
-          if (back > 0) write(`\x1b[${back}D`);
-        };
-        const edit = (next: string, at: number) => {
-          line = next;
-          cursor = Math.max(0, Math.min(at, next.length));
-          placeholder = false;
-          redraw();
-        };
-        // A word's start before the cursor, or its end after it.
-        const wordLeft = () =>
-          line.slice(0, cursor).replace(/\S+\s*$|\s+$/, "").length;
-        const wordRight = () =>
-          cursor + (/^\s*\S+/.exec(line.slice(cursor))?.[0].length ?? 0);
-        // The text takes the scene light's colour (the nebula's brightest spot).
-        offLight = onLitLightColor((c) => {
-          const hex = `#${c
-            .map((v) =>
-              Math.round(Math.min(Math.max(v, 0), 1) * 255)
-                .toString(16)
-                .padStart(2, "0"),
-            )
-            .join("")}`;
-          textColor = hex;
-          // Theme changes after open() aren't supported; the renderer's own
-          // setTheme recolours what it draws from the theme (the cursor).
-          (
-            t as unknown as {
-              renderer?: { setTheme?: (theme: object) => void };
-            }
-          ).renderer?.setTheme?.({
-            background: BG,
-            foreground: hex,
-            cursor: hex,
-            cursorAccent: BG,
-          });
-          C.text = sgr(hex);
-          redraw();
+        ).renderer?.setTheme?.({
+          background: BG,
+          foreground: hex,
+          cursor: hex,
+          cursorAccent: BG,
         });
+        C.text = sgr(hex);
+        redraw();
+      });
 
-        const submit = async () => {
-          placeholder = false;
+      const submit = async () => {
+        placeholder = false;
+        redraw();
+        write("\r\n");
+        busy = true;
+        const command = line;
+        line = "";
+        cursor = 0;
+        if (command.trim() && history.at(-1) !== command) history.push(command);
+        back = 0;
+        // The output as it's produced: a blank line of padding above it, in
+        // the text's colour wherever the program asks for the default one.
+        let last = "\n";
+        let started = false;
+        const show = (data: string) => {
+          if (!data) return;
+          if (!started) write(`\r\n${C.text}`);
+          started = true;
+          const text = data.replace(ESCAPES, "");
+          if (text) last = text.slice(-1);
+          write(
+            data
+              .replace(DEFAULT_COLOR, (m) => m + C.text)
+              .replaceAll("\n", "\r\n"),
+          );
+        };
+        try {
+          if (command.trim() === "clear") t.clear();
+          else if (command.trim()) {
+            running = true;
+            await shell.run(command, show);
+          }
+        } catch (error) {
+          write(`${C.unknown}${String(error)}${RESET}\r\n`);
+        } finally {
+          // What it left unfinished: its last line, a hidden cursor.
+          if (started) write(`${last === "\n" ? "" : "\r\n"}${RESET}\x1b[?25h`);
+          running = false;
+          busy = false;
           redraw();
-          write("\r\n");
-          busy = true;
-          const command = line;
-          line = "";
-          cursor = 0;
-          if (command.trim() && history.at(-1) !== command)
-            history.push(command);
-          back = 0;
-          try {
-            if (command.trim()) {
-              const { output } = await shell.run(command);
-              if (command.trim() === "clear") t.clear();
-              else if (output)
-                // A blank line of padding above the output.
-                write(
-                  `\r\n${C.text}${output.replaceAll("\n", "\r\n")}${RESET}`,
-                );
-            }
-          } catch (error) {
-            write(`${C.unknown}${String(error)}${RESET}\r\n`);
-          } finally {
-            busy = false;
+        }
+      };
+      redraw();
+
+      // Tab: the word before the cursor, completed (godmode's commands,
+      // extensions, files); several: their common start, or them listed.
+      const complete = async () => {
+        busy = true;
+        try {
+          const { start, options } = await shell.complete(line, cursor);
+          if (!options.length) return;
+          const word = line.slice(start, cursor);
+          const common = options.reduce((a, b) => {
+            let i = 0;
+            while (i < a.length && a[i] === b[i]) i++;
+            return a.slice(0, i);
+          });
+          const insert =
+            options.length === 1
+              ? options[0] + (options[0].endsWith("/") ? "" : " ")
+              : common;
+          if (insert.length > word.length) {
+            edit(
+              line.slice(0, start) + insert + line.slice(cursor),
+              start + insert.length,
+            );
+          } else if (options.length > 1) {
+            write(`\r\n${C.text}${options.join("  ")}${RESET}\r\n`);
             redraw();
           }
-        };
-        redraw();
+        } finally {
+          busy = false;
+        }
+      };
+      const KEYS: Record<string, () => void> = {
+        "\x7f": () =>
+          cursor > 0 &&
+          edit(line.slice(0, cursor - 1) + line.slice(cursor), cursor - 1),
+        "\x1b[3~": () =>
+          edit(line.slice(0, cursor) + line.slice(cursor + 1), cursor),
+        "\x1b[D": () => edit(line, cursor - 1),
+        "\x1b[C": () => edit(line, cursor + 1),
+        "\x1b[H": () => edit(line, 0),
+        "\x1bOH": () => edit(line, 0),
+        "\x1b[1~": () => edit(line, 0),
+        "\x01": () => edit(line, 0),
+        "\x1b[F": () => edit(line, line.length),
+        "\x1bOF": () => edit(line, line.length),
+        "\x1b[4~": () => edit(line, line.length),
+        "\x05": () => edit(line, line.length),
+        "\x1bb": () => edit(line, wordLeft()),
+        "\x1b[1;3D": () => edit(line, wordLeft()),
+        "\x1b[1;5D": () => edit(line, wordLeft()),
+        "\x1bf": () => edit(line, wordRight()),
+        "\x1b[1;3C": () => edit(line, wordRight()),
+        "\x1b[1;5C": () => edit(line, wordRight()),
+        "\x15": () => edit(line.slice(cursor), 0),
+        "\x0b": () => edit(line.slice(0, cursor), cursor),
+        "\x17": () =>
+          edit(line.slice(0, wordLeft()) + line.slice(cursor), wordLeft()),
+        "\t": () => void complete(),
+      };
 
-        // Tab: the word before the cursor, completed (godmode's commands,
-        // extensions, files); several: their common start, or them listed.
-        const complete = async () => {
-          busy = true;
-          try {
-            const { start, options } = await shell.complete(line, cursor);
-            if (!options.length) return;
-            const word = line.slice(start, cursor);
-            const common = options.reduce((a, b) => {
-              let i = 0;
-              while (i < a.length && a[i] === b[i]) i++;
-              return a.slice(0, i);
-            });
-            const insert =
-              options.length === 1
-                ? options[0] + (options[0].endsWith("/") ? "" : " ")
-                : common;
-            if (insert.length > word.length) {
-              edit(
-                line.slice(0, start) + insert + line.slice(cursor),
-                start + insert.length,
-              );
-            } else if (options.length > 1) {
-              write(`\r\n${C.text}${options.join("  ")}${RESET}\r\n`);
-              redraw();
-            }
-          } finally {
-            busy = false;
-          }
-        };
-        const KEYS: Record<string, () => void> = {
-          "\x7f": () =>
-            cursor > 0 &&
-            edit(line.slice(0, cursor - 1) + line.slice(cursor), cursor - 1),
-          "\x1b[3~": () =>
-            edit(line.slice(0, cursor) + line.slice(cursor + 1), cursor),
-          "\x1b[D": () => edit(line, cursor - 1),
-          "\x1b[C": () => edit(line, cursor + 1),
-          "\x1b[H": () => edit(line, 0),
-          "\x1bOH": () => edit(line, 0),
-          "\x1b[1~": () => edit(line, 0),
-          "\x01": () => edit(line, 0),
-          "\x1b[F": () => edit(line, line.length),
-          "\x1bOF": () => edit(line, line.length),
-          "\x1b[4~": () => edit(line, line.length),
-          "\x05": () => edit(line, line.length),
-          "\x1bb": () => edit(line, wordLeft()),
-          "\x1b[1;3D": () => edit(line, wordLeft()),
-          "\x1b[1;5D": () => edit(line, wordLeft()),
-          "\x1bf": () => edit(line, wordRight()),
-          "\x1b[1;3C": () => edit(line, wordRight()),
-          "\x1b[1;5C": () => edit(line, wordRight()),
-          "\x15": () => edit(line.slice(cursor), 0),
-          "\x0b": () => edit(line.slice(0, cursor), cursor),
-          "\x17": () =>
-            edit(line.slice(0, wordLeft()) + line.slice(cursor), wordLeft()),
-          "\t": () => void complete(),
-        };
-
-        t.onData((data) => {
-          if (busy) return;
-          if (data === "\r") return void submit();
-          if (data === "\x03") {
-            placeholder = false;
-            line = "";
-            cursor = 0;
-            write("^C\r\n");
-            return redraw();
-          }
-          // Tab or right arrow takes the placeholder.
-          if (
-            placeholder &&
-            line === "" &&
-            (data === "\t" || data === "\x1b[C")
-          )
-            return edit(PLACEHOLDER, PLACEHOLDER.length);
-          if (data === "\x1b[A" || data === "\x1b[B") {
-            if (back === 0) draft = line;
-            back = Math.min(
-              Math.max(back + (data === "\x1b[A" ? 1 : -1), 0),
-              history.length,
-            );
-            const next = back === 0 ? draft : history[history.length - back];
-            return edit(next, next.length);
-          }
-          const key = KEYS[data];
-          if (key) return void key();
-          if (data.startsWith("\x1b")) return;
-          const printable = [...data].filter((c) => c >= " ").join("");
-          if (!printable) return;
-          edit(
-            line.slice(0, cursor) + printable + line.slice(cursor),
-            cursor + printable.length,
+      t.onData((data) => {
+        if (running) return shell.input(data);
+        if (busy) return;
+        if (data === "\r") return void submit();
+        if (data === "\x03") {
+          placeholder = false;
+          line = "";
+          cursor = 0;
+          write("^C\r\n");
+          return redraw();
+        }
+        // Tab or right arrow takes the placeholder.
+        if (placeholder && line === "" && (data === "\t" || data === "\x1b[C"))
+          return edit(PLACEHOLDER, PLACEHOLDER.length);
+        if (data === "\x1b[A" || data === "\x1b[B") {
+          if (back === 0) draft = line;
+          back = Math.min(
+            Math.max(back + (data === "\x1b[A" ? 1 : -1), 0),
+            history.length,
           );
-        });
-        if (activeRef.current) t.focus();
-      },
-    );
+          const next = back === 0 ? draft : history[history.length - back];
+          return edit(next, next.length);
+        }
+        const key = KEYS[data];
+        if (key) return void key();
+        if (data.startsWith("\x1b")) return;
+        const printable = [...data].filter((c) => c >= " ").join("");
+        if (!printable) return;
+        edit(
+          line.slice(0, cursor) + printable + line.slice(cursor),
+          cursor + printable.length,
+        );
+      });
+      if (activeRef.current) t.focus();
+    });
 
     return () => {
       disposed = true;
       window.clearInterval(blink);
       offLight?.();
       for (const u of unregisters) u();
+      shell?.dispose();
       term?.dispose();
       terminalRef.current = null;
     };

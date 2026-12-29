@@ -167,7 +167,7 @@ export function warnSettingsErrors(): void {
   }
 }
 
-/** For tests — clear memoized settings between fixture setups. */
+/** Clear memoized settings, between runs in one process or test fixtures. */
 export function resetSettingsCache(): void {
   cached = null;
 }
