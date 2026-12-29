@@ -369,4 +369,21 @@ describe('project scope', () => {
     // Global fixtures from the earlier describe (authbearer, etc.) show up here.
     expect(out).toContain('[global]');
   });
+
+  it('treats ~/.godmode as global only, from $HOME and below', async () => {
+    const home = process.env.HOME!;
+    const subdir = resolve(home, 'sub');
+    await mkdir(subdir, { recursive: true });
+    await writeFile(
+      resolve(home, '.godmode', 'settings.yaml'),
+      'extensions:\n  stripe:\n    permissions:\n      allow:\n        - resources: [customers]\n',
+    );
+    for (const cwd of [home, subdir]) {
+      const list = gmIn(cwd, 'ext', 'list');
+      expect(list.match(/^\s*stripe\t/gm)).toHaveLength(1);
+      expect(list).not.toContain('[project]');
+      expect(list).not.toContain('shadowed');
+      expect(gmIn(cwd, 'permissions', 'list').match(/allow resources=\[customers\]/g)).toHaveLength(1);
+    }
+  });
 });

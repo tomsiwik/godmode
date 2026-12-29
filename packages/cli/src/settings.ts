@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { parse as parseYaml } from 'yaml';
 
@@ -64,11 +64,18 @@ export interface LoadedSettings {
 
 // ── resolution ───────────────────────────────────────────────
 
+/** True when `candidate` (a `.godmode` path derived from cwd) is the global
+ *  `~/.godmode`. cwd is a real path, so symlinks in $HOME are resolved. */
+export function isGlobalGodmode(candidate: string): boolean {
+  const home = homedir();
+  return candidate === resolve(existsSync(home) ? realpathSync(home) : home, '.godmode');
+}
+
 function findProjectGodmode(start: string = process.cwd()): string | null {
   let dir = resolve(start);
   while (true) {
     const candidate = resolve(dir, '.godmode');
-    if (existsSync(candidate)) return candidate;
+    if (existsSync(candidate)) return isGlobalGodmode(candidate) ? null : candidate;
     const parent = resolve(dir, '..');
     if (parent === dir) return null;
     dir = parent;
