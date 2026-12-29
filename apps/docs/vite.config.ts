@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import mdx from "fumadocs-mdx/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
+import { godmodeBrowser } from "./godmode-browser.ts";
 
 const docsPaths = globSync("**/*.mdx", {
   cwd: new URL("./content", import.meta.url),
@@ -31,7 +32,14 @@ export default defineConfig({
     port: Number(process.env.PORT) || 3000,
     host: process.env.HOST || "localhost",
   },
+  // The landing page terminal runs the CLI in a worker, which is bundled apart
+  // from the page; the dev server has one pipeline for both.
+  worker: { format: "es", plugins: () => [godmodeBrowser()] },
+  optimizeDeps: {
+    rolldownOptions: { plugins: [godmodeBrowser({ optimizer: true })] },
+  },
   plugins: [
+    { ...godmodeBrowser(), apply: "serve" },
     mdx(await import("./source.config.ts")),
     tailwindcss(),
     tanstackStart({
