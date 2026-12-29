@@ -26,15 +26,21 @@ loadEnv();
 async function main() {
   const args = process.argv.slice(2);
 
-  if (!args.length || (args.length === 1 && (args[0] === '-h' || args[0] === '--help'))) {
+  if (!args.length || args[0] === '-h' || args[0] === '--help') {
     warnSettingsErrors();
     showHelp();
     return;
   }
 
-  if (args.length === 1 && (args[0] === '--version' || args[0] === '-v')) {
+  if (args[0] === '--version' || args[0] === '-v') {
     await showVersion();
     return;
+  }
+
+  if (args[0].startsWith('-')) {
+    process.stderr.write(`Unknown option '${args[0]}'.\n`);
+    process.stderr.write(`Try 'godmode --help' for more information.\n`);
+    process.exit(EXIT_CODES.usage);
   }
 
   const extensionSlug = args[0];
