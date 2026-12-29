@@ -10,22 +10,24 @@ Usage:
   godmode ext install <manifest>        Direct path to manifest.yaml/json
 
 Manifest format (manifest.yaml):
-  slug:    stripe             CLI name
-  name:    Stripe             Display name
+  name:    Stripe             Display name (required)
+  slug:    stripe             CLI name (defaults to name)
   description: Payments API   Short description
-  type:    api                api | graphql | mcp
-  spec:    <url>              OpenAPI spec URL or local file (api, graphql)
-  url:     <base-url>         API base URL (api, graphql) or MCP endpoint (mcp)
+  interfaces:                 One or more interfaces, listed below (required)
+    api:
+      spec: <url>             OpenAPI spec URL
+      url:  <base-url>        API base URL
   auth:
     env:   STRIPE_API_KEY     Environment variable for auth token
     type:  bearer             Auth type (bearer, api-key, basic)
   headers:
     X-Custom: value           Default headers for every request
 
-Types:
-  api                         OpenAPI spec  (requires spec + url)
+Interfaces:
+  api                         OpenAPI spec  (requires spec; url if the spec has no server)
   graphql                     GraphQL       (requires spec or url)
   mcp                         MCP endpoint  (requires url)
+  command                     Local program (requires run + commands or spec)
 
 Examples:
   $ godmode ext install stripe
