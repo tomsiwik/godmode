@@ -373,7 +373,19 @@ export async function addApi(input: string, scope: Scope = 'project') {
     execFileSync('npm', ['install', installTarget, '--prefix', scopeRoot], { stdio: 'pipe' });
   } catch (e: unknown) {
     const err = e as { stderr?: { toString(): string }; message?: string };
-    throw new Error(`Failed to install ${name}: ${err.stderr?.toString().trim() || err.message}`);
+    const reason = (err.stderr?.toString() ?? '')
+      .split('\n')
+      .filter((line) => !line.startsWith('npm notice'))
+      .join('\n')
+      .trim();
+    // Only a 404 for the package itself; one of its dependencies may be missing instead.
+    if (installTarget === packageName && reason.includes('E404') && reason.includes(`'${packageName}@`)) {
+      throw new Error(
+        `No extension named '${input}' found: no valid manifest or folder at that path, no bundled extension, and '${packageName}' is not on npm.\n`
+          + `Try 'godmode ext --help' for more information.`,
+      );
+    }
+    throw new Error(`Failed to install ${name}: ${reason || err.message}`);
   }
 
   const pkgDir = packageInstallDir(scopeRoot, packageName);
