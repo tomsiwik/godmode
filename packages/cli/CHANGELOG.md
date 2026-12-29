@@ -1,5 +1,27 @@
 # godmode
 
+## 0.1.0
+
+### Minor Changes
+
+- bcf91f3: Require Node.js 24 or newer and HTTPS for remote API, schema and MCP requests. Loopback HTTP remains supported for local development. Requests reject disabled certificate verification and redirects; configure canonical URLs so credentials and bodies cannot be forwarded to another endpoint.
+
+  Update vulnerable transitive HTTP and process-spawning dependencies, including Undici TLS-verification fixes.
+
+### Patch Changes
+
+- 42f8c6b: Report an unknown extension name in one short message instead of npm's raw 404 output, and leave npm's update notices out of other install failures. When a schema fetch or introspection is rejected with 401 or 403 during install and the extension's auth variable is unset, name the variable to set.
+- 5564ee1: Split the CLI's entry point from its dispatcher, so one process can run several invocations. Behaviour on the command line is unchanged.
+- 51d42fe: More usage errors now exit with status 2. `godmode ext install`, `ext uninstall` and `ext update` without a name, and unknown flags such as `godmode <extension> api --bogus`, previously exited with 1; update scripts that check for that status.
+
+  `-h/--help` and `-v/--version` work as the first argument even when more arguments follow, and any other leading option is reported as unknown (status 2) instead of being looked up as an extension (status 3). `godmode ext` accepts `-g/--global` before or after the subcommand.
+
+- a0fda6f: `godmode ext create` now fails with a usage error when stdin is not an interactive terminal, instead of exiting 0 without writing anything, and rejects names that cannot be installed (built-in slugs, surrounding spaces, no leading letter or digit).
+
+  Correct the manifest format shown by `godmode ext install --help`: interfaces are declared under `interfaces:`.
+
+- aa872dd: Treat `~/.godmode` as the global scope only. Running in your home directory, or in a subdirectory with no nearer `.godmode/`, no longer lists every extension twice or loads `settings.yaml` twice.
+
 ## 0.0.5
 
 ### Patch Changes
